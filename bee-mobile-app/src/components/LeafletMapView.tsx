@@ -181,7 +181,6 @@ const generateLeafletHTML = (
 
     const isDeviceParticipant = (p: Participant) => {
         const type = String((p as any).type || '').toLowerCase();
-        const name = String(p.name || '').toLowerCase();
 
         const extProps = (p as any).extensionProperties || (p as any).extensionElements || (p as any).attributes || {};
         const extType = String(extProps.type || extProps.Type || '').toLowerCase();

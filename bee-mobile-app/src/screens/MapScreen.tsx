@@ -19,7 +19,7 @@ import {
     updateParticipantPositionFromCoordinatesApi,
     updateParticipantPositionApi,
     updatePlaceAttributeApi,
-    notifyEnvironmentChangeApi, completeTaskForParticipantApi,
+    notifyEnvironmentChangeApi
 } from '../services/api';
 import {
     buildTourStepsForMap,
@@ -485,8 +485,6 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                 if (positionChanged && freshPos) {
                     setVisitedPlaceIds((prev) => (prev.includes(freshPos) ? prev : [...prev, freshPos]));
                 }
-
-                const isOffCourse = positionChanged && !!freshPos && !allPlannedPlaceIds.includes(freshPos);
 
                 // --- 4. CONDITIONAL RE-ROUTING & NOTIFICATIONS ---
                 const updatedTour = await fetchParticipantTourApi(activeParticipantId);

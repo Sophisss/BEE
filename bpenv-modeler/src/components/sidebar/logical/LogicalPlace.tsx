@@ -1,8 +1,8 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { LogicalPlace as LogicalPlaceType, PhysicalPlace } from '../../../envTypes';
 import { useEnvStore } from '../../../envStore';
 import LogicalPlaceEditor from './LogicalPlaceEditor';
-import { highlightFeature, unhighlightFeature, fitFeaturesOnMap } from '../../../utils';
+import { highlightFeature, unhighlightFeature } from '../../../utils';
 
 const LogicalPlace = ({ item }: { item: LogicalPlaceType }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -10,7 +10,6 @@ const LogicalPlace = ({ item }: { item: LogicalPlaceType }) => {
   const removeLogicalPlace = useEnvStore((state) => state.removeLogicalPlace);
   const mapInstance = useEnvStore((state) => state.mapInstance);
   const isEditable = useEnvStore((state) => state.isEditable);
-  const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const getMatchingPhysicalPlaceIds = (
     logicalPlace: LogicalPlaceType,
