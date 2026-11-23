@@ -3568,6 +3568,13 @@
       "attributes": []
     },
     {
+      "id": "Edge_g9x0g7j1k",
+      "name": "EN8>E1",
+      "source": "Place_65",
+      "target": "Place_70",
+      "attributes": []
+    },
+    {
       "id": "Edge_4rjapfyjdge",
       "name": "A54>A55",
       "source": "Place_66",
@@ -3579,6 +3586,48 @@
       "name": "A55>A56",
       "source": "Place_67",
       "target": "Place_68",
+      "attributes": []
+    },
+    {
+      "id": "Edge_t7x0g6j1k",
+      "name": "EN9>A61",
+      "source": "Place_69",
+      "target": "Place_75",
+      "attributes": []
+    },
+    {
+      "id": "Edge_z7x0g6j1k",
+      "name": "A61>A60",
+      "source": "Place_75",
+      "target": "Place_74",
+      "attributes": []
+    },
+    {
+      "id": "Edge_af7x0g6j1k",
+      "name": "A60>A59",
+      "source": "Place_74",
+      "target": "Place_73",
+      "attributes": []
+    },
+    {
+      "id": "Edge_7x0g6j1k",
+      "name": "A59>A58",
+      "source": "Place_73",
+      "target": "Place_72",
+      "attributes": []
+    },
+    {
+      "id": "Edge_x7x0g6j1k",
+      "name": "A58>A57",
+      "source": "Place_72",
+      "target": "Place_71",
+      "attributes": []
+    },
+    {
+      "id": "Edge_7x0g6j1k",
+      "name": "A57>A61",
+      "source": "Place_71",
+      "target": "Place_75",
       "attributes": []
     }
   ]
