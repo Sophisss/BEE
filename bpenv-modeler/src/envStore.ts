@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { PhysicalPlace, LogicalPlace, Edge, View } from './envTypes';
+import { PhysicalPlace, LogicalPlace, Edge, View, DevicePlacement } from './envTypes';
 import { clearFeatures, removeFeature, drawPlace, drawEdge, getFeature, enablePlaceDrawing, enableEdgeDrawing, disableDrawing} from './utils';
 import Map from 'ol/Map.js';
 
@@ -17,6 +17,7 @@ type EnvStore = {
     logicalPlaces: LogicalPlace[];
     edges: Edge[];
     views: View[];
+    devicePlacements?: DevicePlacement[];
 
     addPlace: (place: PhysicalPlace) => void;
     updatePlace: (id: string, updatedPlace: Partial<PhysicalPlace>) => void;
@@ -38,7 +39,8 @@ type EnvStore = {
         physicalPlaces: PhysicalPlace[],
         edges: Edge[],
         logicalPlaces: LogicalPlace[],
-        views: View[]
+        views: View[],
+        devicePlacements?: DevicePlacement[]
     }) => void;
     clearModel: () => void;
 };
@@ -64,6 +66,7 @@ export const useEnvStore = create<EnvStore>((set, get) => ({
     logicalPlaces: [],
     edges: [],
     views: [],
+    devicePlacements: undefined,
 
 /*    addPlace: (place) =>
         set((state) => ({
@@ -164,7 +167,8 @@ export const useEnvStore = create<EnvStore>((set, get) => ({
             physicalPlaces: model.physicalPlaces,
             edges: model.edges,
             logicalPlaces: model.logicalPlaces,
-            views: model.views
+            views: model.views,
+            devicePlacements: model.devicePlacements
         }));
 
         model.physicalPlaces.forEach((place: PhysicalPlace) => {
@@ -184,7 +188,8 @@ export const useEnvStore = create<EnvStore>((set, get) => ({
             physicalPlaces: [],
             logicalPlaces: [],
             edges: [],
-            views: []
+            views: [],
+            devicePlacements: undefined
         }))
     }
 }));

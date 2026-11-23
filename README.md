@@ -100,6 +100,8 @@ If you are on Windows, use **Git Bash** to run the Camunda Modeler commands. Bui
 To run one of the available scenarios, set the scenario value in `camunda-bpmn-engine/src/main/resources/application.properties` (for example `app.scenario=university`). The engine will load the corresponding configuration from the available case studies in `BPM26_case_studies/`.
 If `app.scenario` is not specified in `camunda-bpmn-engine/src/main/resources/application.properties`, you can use the provided environment modeler to create your own environment, export it as a JSON file, and include it in the process deployment as an additional file.
 
+Fixed multi-instance sensors and actuators can be configured in the environment JSON using `devicePlacements`, with `participantId` referring to a BPMN participant marked with multiplicity and `logicalPlace` naming a logical group of physical places. The participant's executable process must declare its Camunda `type` property as `sensor` or `actuator`. On deployment the engine starts one shared process instance per matching place, and `myPlace()` resolves to that instance's fixed position. Matching places are selected at deployment time. Redeploying the collaboration replaces its previously generated device instances. The museum JSON provides an example for artwork and entrance devices.
+
 **GPS Disclaimer**: when testing the BEE Mobile App from a mobile phone, GPS coordinates are sent from the browser and require an HTTPS connection. For this reason, you will need to expose your local engine through a tunneling tool (for example `ngrok` or similar). As an alternative, you can set the position manually in the app.
 
 ## 🛠️ Optional Development Commands

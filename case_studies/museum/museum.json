@@ -125,6 +125,7 @@
         ]
       ],
       "attributes": {
+        "placeType": "entrance",
         "tags": [],
         "total_passages": 0
       }
@@ -151,8 +152,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Panel paintings, Renaissance",
         "typo": "Panel paintings",
@@ -191,8 +193,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Panel paintings, Renaissance",
         "zone": "R1",
@@ -231,8 +234,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Panel paintings, Baroque",
         "zone": "R1",
@@ -271,8 +275,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Frescoes, Romanticism",
         "zone": "R1",
@@ -311,6 +316,7 @@
         ]
       ],
       "attributes": {
+        "placeType": "entrance",
         "tags": [],
         "total_passages": 0
       }
@@ -337,6 +343,7 @@
         ]
       ],
       "attributes": {
+        "placeType": "entrance",
         "tags": [],
         "total_passages": 0
       }
@@ -346,25 +353,26 @@
       "name": "A5",
       "coordinates": [
         [
-          13.067700980321366,
-          43.13589836676974
+          13.067748108798854,
+          43.135907367749496
         ],
         [
-          13.06771607500059,
-          43.13588532381547
+          13.067759067981033,
+          43.13589536227738
         ],
         [
-          13.0677328639449,
-          43.135894986207575
+          13.067773576167575,
+          43.13590144064315
         ],
         [
-          13.067715243588035,
-          43.135907764017674
+          13.067760662090418,
+          43.135913475992396
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Banners, Renaissance",
         "zone": "R1",
@@ -403,6 +411,7 @@
         ]
       ],
       "attributes": {
+        "placeType": "entrance",
         "tags": [],
         "total_passages": 0
       }
@@ -429,8 +438,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Banners, Realism",
         "zone": "R2",
@@ -469,8 +479,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Banners, Renaissance",
         "zone": "R2",
@@ -492,25 +503,26 @@
       "name": "A8",
       "coordinates": [
         [
-          13.067748108798854,
-          43.135907367749496
+          13.067700980321366,
+          43.13589836676974
         ],
         [
-          13.067759067981033,
-          43.13589536227738
+          13.06771607500059,
+          43.13588532381547
         ],
         [
-          13.067773576167575,
-          43.13590144064315
+          13.0677328639449,
+          43.135894986207575
         ],
         [
-          13.067760662090418,
-          43.135913475992396
+          13.067715243588035,
+          43.135907764017674
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Frescoes, Baroque",
         "zone": "R2",
@@ -549,8 +561,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Frescoes, Neoclassicism",
         "zone": "R1",
@@ -589,8 +602,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Frescoes, Neoclassicism",
         "zone": "R1",
@@ -629,8 +643,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Panel paintings, Renaissance",
         "zone": "R1",
@@ -669,8 +684,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Panel paintings, Baroque",
         "zone": "R1",
@@ -709,8 +725,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Panel paintings, Renaissance",
         "zone": "R1",
@@ -749,8 +766,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Panel paintings, Renaissance",
         "zone": "R1",
@@ -789,8 +807,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Renaissance",
         "zone": "R3",
@@ -829,8 +848,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Renaissance",
         "zone": "R3",
@@ -869,8 +889,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Renaissance",
         "zone": "R3",
@@ -909,6 +930,7 @@
         ]
       ],
       "attributes": {
+        "placeType": "entrance",
         "tags": [],
         "total_passages": 0
       }
@@ -935,8 +957,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Renaissance",
         "zone": "R3",
@@ -975,8 +998,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Renaissance",
         "zone": "R3",
@@ -1015,8 +1039,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Renaissance",
         "zone": "R3",
@@ -1055,8 +1080,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Renaissance",
         "zone": "R3",
@@ -1095,8 +1121,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Renaissance",
         "zone": "R3",
@@ -1135,8 +1162,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Renaissance",
         "zone": "R3",
@@ -1175,8 +1203,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Renaissance",
         "zone": "R3",
@@ -1215,8 +1244,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Middle Ages",
         "zone": "R4",
@@ -1255,8 +1285,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Middle Ages",
         "zone": "R4",
@@ -1295,8 +1326,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Middle Ages",
         "zone": "R4",
@@ -1335,8 +1367,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Middle Ages",
         "zone": "R4",
@@ -1375,8 +1408,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Middle Ages",
         "zone": "R4",
@@ -1415,8 +1449,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Middle Ages",
         "zone": "R4",
@@ -1455,8 +1490,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Sculptures, Middle Ages",
         "zone": "R4",
@@ -1495,8 +1531,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Rococo",
         "zone": "R5",
@@ -1535,8 +1572,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Rococo",
         "zone": "R5",
@@ -1579,8 +1617,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Baroque",
         "zone": "R5",
@@ -1619,8 +1658,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Baroque",
         "zone": "R5",
@@ -1659,8 +1699,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Temporary exhibition of works from Camerino churches",
         "zone": "R6",
@@ -1698,8 +1739,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Classicism",
         "zone": "R5",
@@ -1738,6 +1780,7 @@
         ]
       ],
       "attributes": {
+        "placeType": "entrance",
         "tags": [],
         "total_passages": 0
       }
@@ -1764,8 +1807,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Temporary exhibition of works from Camerino churches",
         "zone": "R6",
@@ -1803,8 +1847,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Temporary exhibition of works from Camerino churches",
         "zone": "R6",
@@ -1842,8 +1887,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Temporary exhibition of works from Camerino churches",
         "zone": "R6",
@@ -1881,8 +1927,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Classicism",
         "zone": "R5",
@@ -1921,8 +1968,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Classicism",
         "zone": "R5",
@@ -1961,8 +2009,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Baroque",
         "zone": "R5",
@@ -2001,8 +2050,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Baroque",
         "zone": "R5",
@@ -2041,6 +2091,7 @@
         ]
       ],
       "attributes": {
+        "placeType": "entrance",
         "tags": [],
         "total_passages": 0
       }
@@ -2067,8 +2118,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Renaissance",
         "zone": "R5",
@@ -2107,8 +2159,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Renaissance",
         "zone": "R5",
@@ -2147,8 +2200,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Rococo",
         "zone": "R5",
@@ -2187,8 +2241,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Renaissance",
         "zone": "R5",
@@ -2227,8 +2282,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Canvas paintings, Renaissance",
         "zone": "R5",
@@ -2267,8 +2323,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": " Goldsmithing and liturgical furnishings, Renaissance",
         "zone": "R7",
@@ -2307,8 +2364,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Goldsmithing and liturgical furnishings, Renaissance",
         "zone": "R7",
@@ -2347,8 +2405,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Goldsmithing and liturgical furnishings, Renaissance",
         "zone": "R7",
@@ -2387,8 +2446,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Goldsmithing and liturgical furnishings,  Baroque",
         "zone": "R7",
@@ -2427,6 +2487,7 @@
         ]
       ],
       "attributes": {
+        "placeType": "entrance",
         "tags": [],
         "total_passages": 0
       }
@@ -2453,8 +2514,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Goldsmithing and liturgical furnishings,  Baroque",
         "zone": "R7",
@@ -2493,8 +2555,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Goldsmithing and liturgical furnishings, Middle Ages",
         "zone": "R7",
@@ -2533,8 +2596,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Goldsmithing and liturgical furnishings, Middle Ages",
         "zone": "R7",
@@ -2573,6 +2637,7 @@
         ]
       ],
       "attributes": {
+        "placeType": "entrance",
         "tags": [],
         "total_passages": 0
       }
@@ -2625,8 +2690,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Goldsmithing and liturgical furnishings, Middle Ages",
         "zone": "R7",
@@ -2665,8 +2731,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Goldsmithing and liturgical furnishings, Contemporary Era",
         "zone": "R8",
@@ -2705,8 +2772,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Goldsmithing and liturgical furnishings, Contemporary Era",
         "zone": "R8",
@@ -2745,8 +2813,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Goldsmithing and liturgical furnishings, Contemporary Era",
         "zone": "R8",
@@ -2789,8 +2858,9 @@
         ]
       ],
       "attributes": {
-        "cleaning_status": "clean",
-        "security_status": "safe",
+        "placeType": "artwork",
+        "cleaning_status": "",
+        "security_status": "",
         "alarm": "off",
         "tags": "Goldsmithing and liturgical furnishings, Middle Ages",
         "typo": "Goldsmithing and liturgical furnishings",
@@ -2808,114 +2878,102 @@
       }
     }
   ],
+  "devicePlacements": [
+    { "participantId": "Participant_03yvpew", "logicalPlace": "Museum Artworks" },
+    { "participantId": "Participant_0nlqaas", "logicalPlace": "Museum Artworks" },
+    { "participantId": "Participant_16rtf9y", "logicalPlace": "Museum Artworks" },
+    { "participantId": "Participant_0kho5f8", "logicalPlace": "Museum Artworks" },
+    { "participantId": "Participant_0ss0itf", "logicalPlace": "Museum Artworks" },
+    { "participantId": "Participant_15zpigg", "logicalPlace": "Museum Entrances" },
+    { "participantId": "Participant_1sydtuc", "logicalPlace": "Museum Entrances" }
+  ],
   "logicalPlaces": [
     {
       "id": "LogicalPlace_1",
       "name": "Room1",
-      "contains": [
-        "Place_6",
-        "Place_7",
-        "Place_8",
-        "Place_9",
-        "Place_12",
-        "Place_17",
-        "Place_18",
-        "Place_19",
-        "Place_20",
-        "Place_21",
-        "Place_22"
+      "conditions": [
+        {
+          "attribute": "zone",
+          "operator": "==",
+          "value": "R1"
+        }
       ]
     },
     {
       "id": "LogicalPlace_2",
       "name": "Room2",
-      "contains": [
-        "Place_14",
-        "Place_15",
-        "Place_16"
+      "conditions": [
+        {
+          "attribute": "zone",
+          "operator": "==",
+          "value": "R2"
+        }
       ]
     },
     {
       "id": "LogicalPlace_3",
       "name": "Room3",
-      "contains": [
-        "Place_23",
-        "Place_24",
-        "Place_25",
-        "Place_27",
-        "Place_28",
-        "Place_29",
-        "Place_30",
-        "Place_31",
-        "Place_32",
-        "Place_33"
+      "conditions": [
+        {
+          "attribute": "zone",
+          "operator": "==",
+          "value": "R3"
+        }
       ]
     },
     {
       "id": "LogicalPlace_4",
       "name": "Room4",
-      "contains": [
-        "Place_34",
-        "Place_35",
-        "Place_36",
-        "Place_37",
-        "Place_38",
-        "Place_39",
-        "Place_40"
+      "conditions": [
+        {
+          "attribute": "zone",
+          "operator": "==",
+          "value": "R4"
+        }
       ]
     },
     {
       "id": "LogicalPlace_5",
       "name": "Room5",
-      "contains": [
-        "Place_41",
-        "Place_42",
-        "Place_43",
-        "Place_44",
-        "Place_46",
-        "Place_51",
-        "Place_52",
-        "Place_53",
-        "Place_54",
-        "Place_56",
-        "Place_57",
-        "Place_58",
-        "Place_59",
-        "Place_60"
+      "conditions": [
+        {
+          "attribute": "zone",
+          "operator": "==",
+          "value": "R5"
+        }
       ]
     },
     {
       "id": "LogicalPlace_6",
       "name": "Room6",
-      "contains": [
-        "Place_45",
-        "Place_48",
-        "Place_49",
-        "Place_50"
+      "conditions": [
+        {
+          "attribute": "zone",
+          "operator": "==",
+          "value": "R6"
+        }
       ]
     },
     {
       "id": "LogicalPlace_7",
       "name": "Room7",
-      "contains": [
-        "Place_61",
-        "Place_62",
-        "Place_63",
-        "Place_64",
-        "Place_66",
-        "Place_67",
-        "Place_68",
-        "Place_71"
+      "conditions": [
+        {
+          "attribute": "zone",
+          "operator": "==",
+          "value": "R7"
+        }
       ]
     },
     {
       "id": "LogicalPlace_8",
       "name": "Room8",
-      "contains": [
-        "Place_72",
-        "Place_73",
-        "Place_74",
-        "Place_75"
+      "conditions": [
+        {
+          "attribute": "zone",
+          "operator": "==",
+          "value": "R8"
+        }
       ]
     },
     {
@@ -2938,6 +2996,20 @@
           "operator": "==",
           "value": "toClean"
         }
+      ]
+    },
+    {
+      "id": "LogicalPlace_Artworks",
+      "name": "Museum Artworks",
+      "conditions": [
+        { "attribute": "placeType", "operator": "==", "value": "artwork" }
+      ]
+    },
+    {
+      "id": "LogicalPlace_Entrances",
+      "name": "Museum Entrances",
+      "conditions": [
+        { "attribute": "placeType", "operator": "==", "value": "entrance" }
       ]
     }
   ],
@@ -3042,15 +3114,15 @@
     },
     {
       "id": "Edge_pdpnqg41g8",
-      "name": "A4>A8",
+      "name": "A4>A5",
       "source": "Place_9",
-      "target": "Place_16",
+      "target": "Place_12",
       "attributes": []
     },
     {
       "id": "Edge_18naq5tr643",
-      "name": "A8>EN4",
-      "source": "Place_16",
+      "name": "A5>EN4",
+      "source": "Place_12",
       "target": "Place_13",
       "attributes": []
     },
@@ -3070,9 +3142,9 @@
     },
     {
       "id": "Edge_n5pr0bb657r",
-      "name": "A6>A5",
+      "name": "A6>A8",
       "source": "Place_14",
-      "target": "Place_12",
+      "target": "Place_16",
       "attributes": []
     },
     {

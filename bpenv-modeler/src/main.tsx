@@ -1,7 +1,7 @@
 import ReactDOM from 'react-dom/client';
 import Header from './components/Header';
 import Map from './components/Map';
-import { PhysicalPlace, LogicalPlace, Edge, View } from './envTypes';
+import { PhysicalPlace, LogicalPlace, Edge, View, DevicePlacement } from './envTypes';
 import { useEnvStore } from './envStore';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -49,6 +49,7 @@ function render(containerId: string, headless: boolean = false) {
       edges: getEdges(),
       logicalPlaces: getLogicalPlaces(),
       views: getViews(),
+      devicePlacements: useEnvStore.getState().devicePlacements,
     };
   }
 
@@ -57,6 +58,7 @@ function render(containerId: string, headless: boolean = false) {
     edges: Edge[];
     logicalPlaces: LogicalPlace[];
     views: View[];
+    devicePlacements?: DevicePlacement[];
   }) {
     useEnvStore.getState().setModel(model);
   }
@@ -113,6 +115,7 @@ function setModel(model: {
   edges: Edge[];
   logicalPlaces: LogicalPlace[];
   views: View[];
+  devicePlacements?: DevicePlacement[];
 }) {
   if (!apis) throw new Error('Modeler not initialized. Call render() first.');
   apis.setModel(model);

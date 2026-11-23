@@ -93,7 +93,8 @@ EnvironmentService.prototype.uploadToModeler = function(data) {
       physicalPlaces: data.physicalPlaces || [],
       edges: data.edges || [],
       logicalPlaces: data.logicalPlaces || [],
-      views: data.views || []
+      views: data.views || [],
+      devicePlacements: data.devicePlacements
     };
 
     this.bpenvModeler.setModel(modelData);

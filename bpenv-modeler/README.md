@@ -48,11 +48,13 @@ Make sure to call `render()` before using the following methods.
 - `getViews(): View[]`  
     Returns all logical views (groups of logical places).
 
-- `getModel(): { places, edges, logicalPlaces, views }`  
+- `getModel(): { physicalPlaces, edges, logicalPlaces, views, devicePlacements? }`
     Returns the complete current model as an object.
 
-- `setModel(model: { places, edges, logicalPlaces, views })`  
+- `setModel(model: { physicalPlaces, edges, logicalPlaces, views, devicePlacements? })`
     Replaces the current model with the provided one.
+
+The optional `devicePlacements` array is preserved during import and export. Configure it in the JSON file; the modeler does not currently provide a device-placement editor.
 
 - `isEditable(): boolean`  
     Indicates whether the model is currently editable.

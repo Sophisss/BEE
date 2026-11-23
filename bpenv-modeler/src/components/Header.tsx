@@ -36,6 +36,7 @@ const Header = () => {
       }),
       logicalPlaces: useEnvStore.getState().logicalPlaces,
       views: useEnvStore.getState().views,
+      devicePlacements: useEnvStore.getState().devicePlacements,
     };
     const blob = new Blob([JSON.stringify(model, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);

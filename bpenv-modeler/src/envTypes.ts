@@ -31,3 +31,8 @@ export type View = {
     logicalPlaces: string[];
     aggregations: Record<string, string>;
 }
+
+export type DevicePlacement = {
+    participantId: string;
+    logicalPlace: string;
+}

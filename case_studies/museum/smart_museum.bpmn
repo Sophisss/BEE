@@ -1,17 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:space="http://space" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_139icxy" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.39.0-dev" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
   <bpmn:collaboration id="Collaboration_0d0kuo2">
-    <bpmn:participant id="Participant_03yvpew" name="Artwork Proximity Sensor" processRef="Proximity_Sensor" />
+    <bpmn:participant id="Participant_03yvpew" name="Artwork Proximity Sensor" processRef="Proximity_Sensor">
+      <bpmn:participantMultiplicity />
+    </bpmn:participant>
     <bpmn:participant id="Participant_1qvhseq" name="Visitor" processRef="Visitor" />
     <bpmn:participant id="Participant_0faidvn" name="Museum Guide" processRef="Museum_Guide" />
-    <bpmn:participant id="Participant_0nlqaas" name="Audio Beam Actuator" processRef="Audio_Beam_Actuator" />
-    <bpmn:participant id="Participant_16rtf9y" name="Lighting Actuator" processRef="Lighting_Actuator" />
-    <bpmn:participant id="Participant_0kho5f8" name="Artwork Security Sensor" processRef="Security_Sensor" />
-    <bpmn:participant id="Participant_0ss0itf" name="Alarm Actuator" processRef="Alarm_Actuator" />
+    <bpmn:participant id="Participant_0nlqaas" name="Audio Beam Actuator" processRef="Audio_Beam_Actuator">
+      <bpmn:participantMultiplicity />
+    </bpmn:participant>
+    <bpmn:participant id="Participant_16rtf9y" name="Lighting Actuator" processRef="Lighting_Actuator">
+      <bpmn:participantMultiplicity />
+    </bpmn:participant>
+    <bpmn:participant id="Participant_0kho5f8" name="Artwork Security Sensor" processRef="Security_Sensor">
+      <bpmn:participantMultiplicity />
+    </bpmn:participant>
+    <bpmn:participant id="Participant_0ss0itf" name="Alarm Actuator" processRef="Alarm_Actuator">
+      <bpmn:participantMultiplicity />
+    </bpmn:participant>
     <bpmn:participant id="Participant_0dse67o" name="Gallery Surveillance" processRef="Gallery_Surveillance" />
     <bpmn:participant id="Participant_10koxln" name="Cleaning Staff" processRef="Cleaning_Staff" />
-    <bpmn:participant id="Participant_15zpigg" name="Maintenance Actuator" processRef="Cleaning_Actuator" />
-    <bpmn:participant id="Participant_1sydtuc" name="Presence Sensor" processRef="Cleaning_Sensor" />
+    <bpmn:participant id="Participant_15zpigg" name="Maintenance Actuator" processRef="Cleaning_Actuator">
+      <bpmn:participantMultiplicity />
+    </bpmn:participant>
+    <bpmn:participant id="Participant_1sydtuc" name="Presence Sensor" processRef="Cleaning_Sensor">
+      <bpmn:participantMultiplicity />
+    </bpmn:participant>
     <bpmn:messageFlow id="Flow_01vnufo" name="meet" sourceRef="Activity_0ntfzfd" targetRef="Activity_1accmrv">
       <bpmn:extensionElements>
         <space:type>binding</space:type>
@@ -134,9 +148,6 @@ visitor.guided_visit == false</bpmn:text>
     <bpmn:textAnnotation id="TextAnnotation_1f19u6h">
       <bpmn:text>Destination: Breached Artworks</bpmn:text>
     </bpmn:textAnnotation>
-    <bpmn:textAnnotation id="TextAnnotation_0oed9ev">
-      <bpmn:text>Guard: myPlace().cleaning_status == "cleaning"</bpmn:text>
-    </bpmn:textAnnotation>
     <bpmn:textAnnotation id="TextAnnotation_1ql8fkf">
       <bpmn:text>Breached Artworks.count &gt; 0</bpmn:text>
     </bpmn:textAnnotation>
@@ -189,7 +200,6 @@ visitor.guided_visit == false</bpmn:text>
     <bpmn:association id="Association_02g4d4g" associationDirection="None" sourceRef="TextAnnotation_1thkwu5" targetRef="Activity_1m20mdn" />
     <bpmn:association id="Association_0qul99v" associationDirection="None" sourceRef="TextAnnotation_05lqdgl" targetRef="Activity_0odtlcv" />
     <bpmn:association id="Association_1eo6k6x" associationDirection="None" sourceRef="TextAnnotation_1fyv86x" targetRef="Event_1t1m7rl" />
-    <bpmn:association id="Association_1uxm9am" associationDirection="None" sourceRef="Activity_0q4wyk7" targetRef="TextAnnotation_1ug5s1g" />
     <bpmn:association id="Association_038pano" associationDirection="None" sourceRef="Event_1ch8419" targetRef="TextAnnotation_1ovceox" />
     <bpmn:association id="Association_1gv995u" associationDirection="None" sourceRef="Event_1dq169a" targetRef="TextAnnotation_0dswk7t" />
     <bpmn:association id="Association_1fmheoj" associationDirection="None" sourceRef="Activity_0ww7egg" targetRef="TextAnnotation_1yoveb1" />
@@ -197,7 +207,6 @@ visitor.guided_visit == false</bpmn:text>
     <bpmn:association id="Association_1xb2d0h" associationDirection="None" sourceRef="Event_1mnopof" targetRef="TextAnnotation_0jeaais" />
     <bpmn:association id="Association_1bd6psn" associationDirection="None" sourceRef="Activity_19785ev" targetRef="TextAnnotation_1f19u6h" />
     <bpmn:association id="Association_1xiono6" associationDirection="None" sourceRef="Gateway_0opmmf1" targetRef="TextAnnotation_1ql8fkf" />
-    <bpmn:association id="Association_08ohec1" associationDirection="None" sourceRef="TextAnnotation_00uigil" targetRef="Event_0uwlwiz" />
     <bpmn:association id="Association_09snrn9" associationDirection="None" sourceRef="Activity_1un9dnj" targetRef="TextAnnotation_1cagedd" />
     <bpmn:association id="Association_169d30i" associationDirection="None" sourceRef="Activity_0v9wv91" targetRef="TextAnnotation_17y4cls" />
     <bpmn:association id="Association_1jg2tii" associationDirection="None" sourceRef="Activity_0feh4tv" targetRef="TextAnnotation_1daxgnf" />
@@ -474,7 +483,7 @@ visitor.guided_visit == false</bpmn:text>
   <bpmn:process id="Museum_Guide" name="" isExecutable="true" camunda:historyTimeToLive="0">
     <bpmn:extensionElements>
       <camunda:properties>
-        <camunda:property name="language_spoken" />
+        <camunda:property name="language_spoken" value="it" />
       </camunda:properties>
     </bpmn:extensionElements>
     <bpmn:startEvent id="Event_1gg01s8" name="Tour session started">
@@ -739,40 +748,79 @@ visitor.guided_visit == false</bpmn:text>
   </bpmn:process>
   <bpmn:message id="Message_1joe6eo" name="tour_settings_message" />
   <bpmn:process id="Security_Sensor" isExecutable="true" camunda:historyTimeToLive="0">
+    <bpmn:extensionElements>
+      <camunda:properties>
+        <camunda:property name="type" value="sensor" />
+      </camunda:properties>
+    </bpmn:extensionElements>
     <bpmn:exclusiveGateway id="Gateway_00t5se8">
       <bpmn:incoming>Flow_1f3zstm</bpmn:incoming>
       <bpmn:incoming>Flow_1ifxdkt</bpmn:incoming>
+      <bpmn:incoming>Flow_1fc9kp8</bpmn:incoming>
       <bpmn:outgoing>Flow_00f7hdy</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:startEvent id="Event_1lgjx24" name="Switch on">
       <bpmn:outgoing>Flow_1f3zstm</bpmn:outgoing>
     </bpmn:startEvent>
+    <bpmn:intermediateCatchEvent id="Event_0uwlwiz" name="Detect security breach">
+      <bpmn:incoming>Flow_00f7hdy</bpmn:incoming>
+      <bpmn:outgoing>Flow_1tyx5sr</bpmn:outgoing>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_061ykf1">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">myPlace().is_touched == "true"</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
     <bpmn:task id="Activity_0q4wyk7" name="Set artwork status to breach">
       <bpmn:extensionElements>
         <space:type>environmental</space:type>
         <space:action>myPlace().security_status = 'breach'; myPlace().is_touched = 'false'</space:action>
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_0junn6o</bpmn:incoming>
+      <bpmn:incoming>Flow_11vnty6</bpmn:incoming>
       <bpmn:outgoing>Flow_0wlxlfv</bpmn:outgoing>
     </bpmn:task>
     <bpmn:exclusiveGateway id="Gateway_19w9i2p">
       <bpmn:incoming>Flow_0wlxlfv</bpmn:incoming>
       <bpmn:outgoing>Flow_1ifxdkt</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:intermediateCatchEvent id="Event_0uwlwiz" name="Detect security breach">
-      <bpmn:incoming>Flow_00f7hdy</bpmn:incoming>
-      <bpmn:outgoing>Flow_0junn6o</bpmn:outgoing>
-      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_061ykf1">
-        <bpmn:condition xsi:type="bpmn:tFormalExpression">myPlace().is_touched == "true"</bpmn:condition>
-      </bpmn:conditionalEventDefinition>
-    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_11n84x5" name="Is cleaning?">
+      <bpmn:incoming>Flow_1tyx5sr</bpmn:incoming>
+      <bpmn:outgoing>Flow_11vnty6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0uiuvdj</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Activity_1aol84o" name="Ignore cleaning touch">
+      <bpmn:extensionElements>
+        <space:type>environmental</space:type>
+        <space:action>myPlace().is_touched == 'false'</space:action>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0uiuvdj</bpmn:incoming>
+      <bpmn:outgoing>Flow_1fc9kp8</bpmn:outgoing>
+    </bpmn:task>
     <bpmn:sequenceFlow id="Flow_1f3zstm" sourceRef="Event_1lgjx24" targetRef="Gateway_00t5se8" />
     <bpmn:sequenceFlow id="Flow_1ifxdkt" sourceRef="Gateway_19w9i2p" targetRef="Gateway_00t5se8" />
+    <bpmn:sequenceFlow id="Flow_1fc9kp8" sourceRef="Activity_1aol84o" targetRef="Gateway_00t5se8" />
     <bpmn:sequenceFlow id="Flow_00f7hdy" sourceRef="Gateway_00t5se8" targetRef="Event_0uwlwiz" />
-    <bpmn:sequenceFlow id="Flow_0junn6o" sourceRef="Event_0uwlwiz" targetRef="Activity_0q4wyk7" />
+    <bpmn:sequenceFlow id="Flow_1tyx5sr" sourceRef="Event_0uwlwiz" targetRef="Gateway_11n84x5" />
+    <bpmn:sequenceFlow id="Flow_11vnty6" name="no" sourceRef="Gateway_11n84x5" targetRef="Activity_0q4wyk7">
+      <bpmn:extensionElements>
+        <space:guard>myPlace().cleaning_status != 'cleaning'</space:guard>
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${true == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0wlxlfv" sourceRef="Activity_0q4wyk7" targetRef="Gateway_19w9i2p" />
+    <bpmn:sequenceFlow id="Flow_0uiuvdj" name="yes" sourceRef="Gateway_11n84x5" targetRef="Activity_1aol84o">
+      <bpmn:extensionElements>
+        <space:guard>myPlace().cleaning_status == 'cleaning'</space:guard>
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${true == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:association id="Association_08ohec1" associationDirection="None" sourceRef="TextAnnotation_00uigil" targetRef="Event_0uwlwiz" />
+    <bpmn:association id="Association_1uxm9am" associationDirection="None" sourceRef="Activity_0q4wyk7" targetRef="TextAnnotation_1ug5s1g" />
   </bpmn:process>
   <bpmn:process id="Alarm_Actuator" isExecutable="true" camunda:historyTimeToLive="0">
+    <bpmn:extensionElements>
+      <camunda:properties>
+        <camunda:property name="type" value="actuator" />
+      </camunda:properties>
+    </bpmn:extensionElements>
     <bpmn:startEvent id="Event_0qyyg0e" name="Switch on">
       <bpmn:outgoing>Flow_16y5f0v</bpmn:outgoing>
     </bpmn:startEvent>
@@ -970,6 +1018,11 @@ visitor.guided_visit == false</bpmn:text>
     </bpmn:intermediateCatchEvent>
   </bpmn:process>
   <bpmn:process id="Cleaning_Actuator" isExecutable="true" camunda:historyTimeToLive="0">
+    <bpmn:extensionElements>
+      <camunda:properties>
+        <camunda:property name="type" value="actuator" />
+      </camunda:properties>
+    </bpmn:extensionElements>
     <bpmn:startEvent id="Event_1ssuhxe" name="Switch on">
       <bpmn:outgoing>Flow_0lynqnz</bpmn:outgoing>
     </bpmn:startEvent>
@@ -1028,6 +1081,11 @@ visitor.guided_visit == false</bpmn:text>
     <bpmn:sequenceFlow id="Flow_18yu063" sourceRef="Gateway_051cwcm" targetRef="Gateway_124os36" />
   </bpmn:process>
   <bpmn:process id="Cleaning_Sensor" isExecutable="true" camunda:historyTimeToLive="0">
+    <bpmn:extensionElements>
+      <camunda:properties>
+        <camunda:property name="type" value="sensor" />
+      </camunda:properties>
+    </bpmn:extensionElements>
     <bpmn:startEvent id="Event_0d6pjdq" name="Switch on">
       <bpmn:outgoing>Flow_0hmybve</bpmn:outgoing>
     </bpmn:startEvent>
@@ -1064,7 +1122,7 @@ visitor.guided_visit == false</bpmn:text>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_0d0kuo2">
       <bpmndi:BPMNShape id="BPMNShape_17utcfs" bpmnElement="Participant_03yvpew" isHorizontal="true">
-        <dc:Bounds x="558" y="1860" width="952" height="340" />
+        <dc:Bounds x="558" y="1860" width="952" height="350" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_0w3na9g" bpmnElement="Event_0w3nnwz">
@@ -1457,7 +1515,7 @@ visitor.guided_visit == false</bpmn:text>
         <di:waypoint x="1982" y="3149" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Participant_0nlqaas_di" bpmnElement="Participant_0nlqaas" isHorizontal="true">
-        <dc:Bounds x="558" y="1475" width="952" height="350" />
+        <dc:Bounds x="558" y="1475" width="952" height="365" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_1jiusu1_di" bpmnElement="Gateway_1jiusu1" isMarkerVisible="true">
@@ -1566,7 +1624,7 @@ visitor.guided_visit == false</bpmn:text>
         <di:waypoint x="852" y="1755" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Participant_16rtf9y_di" bpmnElement="Participant_16rtf9y" isHorizontal="true">
-        <dc:Bounds x="558" y="1145" width="952" height="310" />
+        <dc:Bounds x="558" y="1145" width="952" height="315" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_02cqucv_di" bpmnElement="Event_02cqucv">
@@ -1647,57 +1705,8 @@ visitor.guided_visit == false</bpmn:text>
         <di:waypoint x="810" y="1375" />
         <di:waypoint x="882" y="1375" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="Participant_0kho5f8_di" bpmnElement="Participant_0kho5f8" isHorizontal="true">
-        <dc:Bounds x="1455" y="700" width="822" height="230" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_00t5se8_di" bpmnElement="Gateway_00t5se8" isMarkerVisible="true">
-        <dc:Bounds x="1608" y="805" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_1lgjx24_di" bpmnElement="Event_1lgjx24">
-        <dc:Bounds x="1515" y="812" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1509" y="855" width="48" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0q4wyk7_di" bpmnElement="Activity_0q4wyk7">
-        <dc:Bounds x="1965" y="790" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_19w9i2p_di" bpmnElement="Gateway_19w9i2p" isMarkerVisible="true">
-        <dc:Bounds x="2128" y="805" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_0y4wunr_di" bpmnElement="Event_0uwlwiz">
-        <dc:Bounds x="1722" y="812" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1704" y="776" width="73" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_1f3zstm_di" bpmnElement="Flow_1f3zstm">
-        <di:waypoint x="1551" y="830" />
-        <di:waypoint x="1608" y="830" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1ifxdkt_di" bpmnElement="Flow_1ifxdkt">
-        <di:waypoint x="2178" y="830" />
-        <di:waypoint x="2215" y="830" />
-        <di:waypoint x="2215" y="920" />
-        <di:waypoint x="1633" y="920" />
-        <di:waypoint x="1633" y="855" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_00f7hdy_di" bpmnElement="Flow_00f7hdy">
-        <di:waypoint x="1658" y="830" />
-        <di:waypoint x="1722" y="830" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0junn6o_di" bpmnElement="Flow_0junn6o">
-        <di:waypoint x="1758" y="830" />
-        <di:waypoint x="1965" y="830" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0wlxlfv_di" bpmnElement="Flow_0wlxlfv">
-        <di:waypoint x="2065" y="830" />
-        <di:waypoint x="2128" y="830" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Participant_0ss0itf_di" bpmnElement="Participant_0ss0itf" isHorizontal="true">
-        <dc:Bounds x="1455" y="350" width="972" height="320" />
+        <dc:Bounds x="1455" y="350" width="972" height="340" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0qyyg0e_di" bpmnElement="Event_0qyyg0e">
@@ -2067,9 +2076,92 @@ visitor.guided_visit == false</bpmn:text>
         <di:waypoint x="630" y="860" />
         <di:waypoint x="705" y="860" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Association_1m1o9kr_di" bpmnElement="Association_1m1o9kr">
-        <di:waypoint x="2050" y="411" />
-        <di:waypoint x="2065" y="402" />
+      <bpmndi:BPMNShape id="Participant_0kho5f8_di" bpmnElement="Participant_0kho5f8" isHorizontal="true">
+        <dc:Bounds x="1455" y="720" width="822" height="320" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_00t5se8_di" bpmnElement="Gateway_00t5se8" isMarkerVisible="true">
+        <dc:Bounds x="1608" y="875" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1lgjx24_di" bpmnElement="Event_1lgjx24">
+        <dc:Bounds x="1515" y="882" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1509" y="925" width="48" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0y4wunr_di" bpmnElement="Event_0uwlwiz">
+        <dc:Bounds x="1722" y="882" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1704" y="846" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0q4wyk7_di" bpmnElement="Activity_0q4wyk7">
+        <dc:Bounds x="1965" y="860" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_19w9i2p_di" bpmnElement="Gateway_19w9i2p" isMarkerVisible="true">
+        <dc:Bounds x="2128" y="875" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_11n84x5_di" bpmnElement="Gateway_11n84x5" isMarkerVisible="true">
+        <dc:Bounds x="1845" y="875" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1840" y="935" width="59" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1aol84o_di" bpmnElement="Activity_1aol84o">
+        <dc:Bounds x="1700" y="740" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Association_08ohec1_di" bpmnElement="Association_08ohec1">
+        <di:waypoint x="1746" y="910" />
+        <di:waypoint x="1749" y="915" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1uxm9am_di" bpmnElement="Association_1uxm9am">
+        <di:waypoint x="2043" y="860" />
+        <di:waypoint x="2094" y="808" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1f3zstm_di" bpmnElement="Flow_1f3zstm">
+        <di:waypoint x="1551" y="900" />
+        <di:waypoint x="1608" y="900" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ifxdkt_di" bpmnElement="Flow_1ifxdkt">
+        <di:waypoint x="2178" y="900" />
+        <di:waypoint x="2215" y="900" />
+        <di:waypoint x="2215" y="1010" />
+        <di:waypoint x="1633" y="1010" />
+        <di:waypoint x="1633" y="925" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1fc9kp8_di" bpmnElement="Flow_1fc9kp8">
+        <di:waypoint x="1700" y="780" />
+        <di:waypoint x="1633" y="780" />
+        <di:waypoint x="1633" y="875" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_00f7hdy_di" bpmnElement="Flow_00f7hdy">
+        <di:waypoint x="1658" y="900" />
+        <di:waypoint x="1722" y="900" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1tyx5sr_di" bpmnElement="Flow_1tyx5sr">
+        <di:waypoint x="1758" y="900" />
+        <di:waypoint x="1845" y="900" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11vnty6_di" bpmnElement="Flow_11vnty6">
+        <di:waypoint x="1895" y="900" />
+        <di:waypoint x="1965" y="900" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1924" y="882" width="13" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0wlxlfv_di" bpmnElement="Flow_0wlxlfv">
+        <di:waypoint x="2065" y="900" />
+        <di:waypoint x="2128" y="900" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0uiuvdj_di" bpmnElement="Flow_0uiuvdj">
+        <di:waypoint x="1870" y="875" />
+        <di:waypoint x="1870" y="780" />
+        <di:waypoint x="1800" y="780" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1876" y="825" width="18" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="TextAnnotation_0thcvv7_di" bpmnElement="TextAnnotation_0thcvv7">
         <dc:Bounds x="810" y="1890" width="180" height="41" />
@@ -2172,7 +2264,7 @@ visitor.guided_visit == false</bpmn:text>
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1ug5s1g_di" bpmnElement="TextAnnotation_1ug5s1g">
-        <dc:Bounds x="2037" y="733" width="240" height="41" />
+        <dc:Bounds x="2020" y="767" width="240" height="41" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1ovceox_di" bpmnElement="TextAnnotation_1ovceox">
@@ -2181,6 +2273,10 @@ visitor.guided_visit == false</bpmn:text>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_0dswk7t_di" bpmnElement="TextAnnotation_0dswk7t">
         <dc:Bounds x="1517" y="120" width="171.98884335154824" height="40.07285974499089" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_144dmu8_di" bpmnElement="TextAnnotation_144dmu8">
+        <dc:Bounds x="2065" y="367" width="212" height="41" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1yoveb1_di" bpmnElement="TextAnnotation_1yoveb1">
@@ -2199,16 +2295,12 @@ visitor.guided_visit == false</bpmn:text>
         <dc:Bounds x="1735" y="100" width="132" height="41" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="TextAnnotation_0oed9ev_di" bpmnElement="TextAnnotation_0oed9ev">
-        <dc:Bounds x="1518" y="711" width="170" height="55" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1ql8fkf_di" bpmnElement="TextAnnotation_1ql8fkf">
         <dc:Bounds x="2257" y="250" width="170" height="30" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_00uigil_di" bpmnElement="TextAnnotation_00uigil">
-        <dc:Bounds x="1693" y="860" width="188" height="41" />
+        <dc:Bounds x="1665" y="910" width="188" height="41" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1cagedd_di" bpmnElement="TextAnnotation_1cagedd">
@@ -2402,10 +2494,6 @@ visitor.guided_visit == false</bpmn:text>
         <di:waypoint x="946" y="2081" />
         <di:waypoint x="913" y="2113" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Association_1uxm9am_di" bpmnElement="Association_1uxm9am">
-        <di:waypoint x="2058" y="791" />
-        <di:waypoint x="2084" y="774" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_038pano_di" bpmnElement="Association_038pano">
         <di:waypoint x="1809" y="432" />
         <di:waypoint x="1787" y="421" />
@@ -2433,10 +2521,6 @@ visitor.guided_visit == false</bpmn:text>
       <bpmndi:BPMNEdge id="Association_1xiono6_di" bpmnElement="Association_1xiono6">
         <di:waypoint x="2257" y="213" />
         <di:waypoint x="2292" y="250" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Association_08ohec1_di" bpmnElement="Association_08ohec1">
-        <di:waypoint x="1768" y="860" />
-        <di:waypoint x="1752" y="843" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_09snrn9_di" bpmnElement="Association_09snrn9">
         <di:waypoint x="669" y="436" />
@@ -2494,10 +2578,10 @@ visitor.guided_visit == false</bpmn:text>
         <di:waypoint x="2108" y="160" />
         <di:waypoint x="2123" y="134" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="TextAnnotation_144dmu8_di" bpmnElement="TextAnnotation_144dmu8">
-        <dc:Bounds x="2065" y="367" width="212" height="41" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Association_1m1o9kr_di" bpmnElement="Association_1m1o9kr">
+        <di:waypoint x="2050" y="411" />
+        <di:waypoint x="2065" y="402" />
+      </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>
