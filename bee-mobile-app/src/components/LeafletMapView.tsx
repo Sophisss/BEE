@@ -1,9 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { View, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Participant } from '../types/navigation';
 import { EnvironmentData, Place } from '../types/environment';
 import { TourStep } from '../services/navigationService';
+import { getDeviceType, groupDevicesByPlace, isDeviceParticipant } from '../utils/participantVisibility';
 
 /**
  * Extended Place model containing polygon boundary coordinates and attributes.
@@ -22,11 +23,18 @@ interface ExtendedPlace extends Place {
 interface LeafletMapViewProps {
     environment: EnvironmentData;
     participants: Participant[];
+    showDevices?: boolean;
     activeParticipantId: string;
     activeTourSteps?: TourStep[];
     targetPlaceIds?: string[]; // Array of target POI place IDs
     isWideLayout?: boolean;
     wideHeight?: number;
+}
+
+interface MapViewport {
+    lat: number;
+    lng: number;
+    zoom: number;
 }
 
 /**
@@ -93,7 +101,9 @@ const generateLeafletHTML = (
     activeParticipantId: string,
     placeCentersById: Map<string, { latitude: number; longitude: number }>,
     activeTourSteps: TourStep[] = [],
-    targetPlaceIds: string[] = []
+    targetPlaceIds: string[] = [],
+    showDevices = false,
+    viewport: MapViewport | null = null
 ): string => {
     const targetSet = new Set(targetPlaceIds);
 
@@ -166,31 +176,6 @@ const generateLeafletHTML = (
         .filter(Boolean);
 
     // 6. Participants Offsetting
-/*    const filteredParticipants = participants.filter((p) => {
-        const directType = (p as any).type?.toLowerCase() || '';
-
-        const extProperties = (p as any).extensionProperties || (p as any).extensionElements || (p as any).attributes || {};
-        const extType = String(extProperties.type || extProperties.Type || '').toLowerCase();
-
-        const isSensorOrActuator =
-            directType === 'sensor' || directType === 'actuator' ||
-            extType === 'sensor' || extType === 'actuator'
-
-        return !isSensorOrActuator;
-    });*/
-
-    const isDeviceParticipant = (p: Participant) => {
-        const type = String((p as any).type || '').toLowerCase();
-
-        const extProps = (p as any).extensionProperties || (p as any).extensionElements || (p as any).attributes || {};
-        const extType = String(extProps.type || extProps.Type || '').toLowerCase();
-
-        return (
-            type === 'sensor' || type === 'actuator' ||
-            extType === 'sensor' || extType === 'actuator'
-        );
-    };
-
     const validHumanParticipants = participants.filter((p) => {
         if (isDeviceParticipant(p)) return false;
 
@@ -225,12 +210,27 @@ const generateLeafletHTML = (
 
             return {
                 id: p.id,
-                name: p.name || 'Participant',
+                name: p.rawName || p.name || 'Participant',
                 isSelected: p.id === activeParticipantId,
                 center: [lat, lng],
             };
         })
         .filter(Boolean);
+
+    const devicesData = showDevices
+        ? Array.from(groupDevicesByPlace(participants), ([placeId, devices]) => {
+            const center = placeCentersById.get(placeId);
+            if (!center) return null;
+            const place = environment.places.find((item) => item.id === placeId);
+            return {
+                placeName: place?.name || placeId,
+                center: [center.latitude, center.longitude],
+                names: devices.map((device) =>
+                    `${getDeviceType(device) === 'sensor' ? 'Sensor' : 'Actuator'}: ${device.rawName || device.name || device.id}`
+                ).sort(),
+            };
+        }).filter(Boolean)
+        : [];
 
     return `
         <!DOCTYPE html>
@@ -244,6 +244,7 @@ const generateLeafletHTML = (
                 .participant-label { background: white; border: none; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.25); padding: 4px 10px; font-family: sans-serif; font-weight: 600; font-size: 13px; color: #1e293b; }
                 .user-location-icon { width: 12px; height: 12px; background-color: #38bdf8; border: 2px solid #0284c7; border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
                 .user-location-icon.active { background-color: #0284c7; border: 2px solid #ffffff; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.4); z-index: 1000 !important; }
+                .device-count { display: flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; border-radius: 6px; background: #6d28d9; color: white; border: 2px solid white; box-shadow: 0 1px 5px rgba(0,0,0,.4); font: bold 10px sans-serif; }
                 
                 /* Standard Transit Step Icon */
                 .tour-step-icon { 
@@ -310,6 +311,14 @@ const generateLeafletHTML = (
                 const remainingPath = ${JSON.stringify(remainingPathCoords)};
                 const tourSteps = ${JSON.stringify(tourStepMarkers)};
                 const participantsList = ${JSON.stringify(participantsData)};
+                const devices = ${JSON.stringify(devicesData).replace(/</g, '\\u003c')};
+                const savedViewport = ${JSON.stringify(viewport)};
+                map.on('moveend', function() {
+                    const center = map.getCenter();
+                    const message = JSON.stringify({ type: 'bee-map-viewport', lat: center.lat, lng: center.lng, zoom: map.getZoom() });
+                    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(message);
+                    else window.parent.postMessage(message, '*');
+                });
 
                 if (window.mapLayers) {
                     window.mapLayers.forEach(function(l) { map.removeLayer(l); });
@@ -421,10 +430,35 @@ const generateLeafletHTML = (
                     window.mapLayers.push(marker);
                 });
 
+                devices.forEach(function(device) {
+                    const icon = L.divIcon({
+                        className: '',
+                        html: '<div class="device-count">' + device.names.length + '</div>',
+                        iconSize: [20, 20],
+                        iconAnchor: [-6, 22]
+                    });
+                    const details = document.createElement('div');
+                    const heading = document.createElement('strong');
+                    heading.textContent = device.placeName + ' — sensors & actuators';
+                    details.appendChild(heading);
+                    const list = document.createElement('ul');
+                    device.names.forEach(function(name) {
+                        const item = document.createElement('li');
+                        item.textContent = name;
+                        list.appendChild(item);
+                    });
+                    details.appendChild(list);
+                    const marker = L.marker(device.center, { icon: icon, title: device.placeName + ': ' + device.names.length + ' devices' })
+                        .addTo(map).bindPopup(details);
+                    window.mapLayers.push(marker);
+                });
+
                 // Force layout recalculation and auto-zoom tightly to polygon bounds
                 setTimeout(function() {
                     map.invalidateSize();
-                    if (boundsGroup.getLayers().length > 0) {
+                    if (savedViewport) {
+                        map.setView([savedViewport.lat, savedViewport.lng], savedViewport.zoom, { animate: false });
+                    } else if (boundsGroup.getLayers().length > 0) {
                         map.fitBounds(boundsGroup.getBounds(), {
                             padding: [20, 20],
                             maxZoom: 21,
@@ -444,6 +478,7 @@ const generateLeafletHTML = (
 export const LeafletMapView: React.FC<LeafletMapViewProps> = ({
                                                                   environment,
                                                                   participants,
+                                                                  showDevices = false,
                                                                   activeParticipantId,
                                                                   activeTourSteps = [],
                                                                   targetPlaceIds = [],
@@ -451,10 +486,46 @@ export const LeafletMapView: React.FC<LeafletMapViewProps> = ({
                                                                   wideHeight,
                                                               }) => {
     const { height: windowHeight } = useWindowDimensions();
+    const viewportRef = useRef<MapViewport | null>(null);
+    const iframeRef = useRef<HTMLIFrameElement>(null);
+    const saveViewport = (message: string) => {
+        try {
+            const data = JSON.parse(message);
+            if (data?.type === 'bee-map-viewport' && Number.isFinite(data.lat)
+                && Number.isFinite(data.lng) && Number.isFinite(data.zoom)) {
+                viewportRef.current = { lat: data.lat, lng: data.lng, zoom: data.zoom };
+            }
+        } catch (error) {
+            console.warn('Invalid map viewport message', error);
+        }
+    };
+    useEffect(() => {
+        if (Platform.OS !== 'web') return;
+        const handleMessage = (event: MessageEvent) => {
+            if (event.source === iframeRef.current?.contentWindow && typeof event.data === 'string') {
+                saveViewport(event.data);
+            }
+        };
+        window.addEventListener('message', handleMessage);
+        return () => window.removeEventListener('message', handleMessage);
+    }, []);
     const placeCentersById = useMemo(() => {
         return calculatePlaceCentroids(environment.places);
     }, [environment.places]);
 
+    const mapContentKey = JSON.stringify({
+        environment,
+        participants: participants.map((participant) => ({
+            id: participant.id,
+            name: participant.rawName || participant.name,
+            place: participant.currentPlaceId,
+            device: getDeviceType(participant),
+        })),
+        activeParticipantId,
+        activeTourSteps,
+        targetPlaceIds,
+        showDevices,
+    });
     const leafletHTML = useMemo(() => {
         return generateLeafletHTML(
             environment,
@@ -462,9 +533,11 @@ export const LeafletMapView: React.FC<LeafletMapViewProps> = ({
             activeParticipantId,
             placeCentersById,
             activeTourSteps,
-            targetPlaceIds
+            targetPlaceIds,
+            showDevices,
+            viewportRef.current
         );
-    }, [environment, participants, activeParticipantId, placeCentersById, activeTourSteps, targetPlaceIds]);
+    }, [mapContentKey]);
 
     return (
         <View style={[
@@ -475,6 +548,7 @@ export const LeafletMapView: React.FC<LeafletMapViewProps> = ({
         ]}>
             {Platform.OS === 'web' ? (
                 <iframe
+                    ref={iframeRef}
                     title="Leaflet Map"
                     style={{ border: 0, position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
                     srcDoc={leafletHTML}
@@ -483,6 +557,7 @@ export const LeafletMapView: React.FC<LeafletMapViewProps> = ({
                 <WebView
                     originWhitelist={['*']}
                     source={{ html: leafletHTML }}
+                    onMessage={(event) => saveViewport(event.nativeEvent.data)}
                     style={styles.webView}
                 />
             )}

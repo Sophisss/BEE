@@ -10,6 +10,8 @@ export interface PendingAction {
 export interface Participant {
     id: string;
     name: string;
+    rawName?: string;
+    type?: string;
     attributes: Record<string, any>;
     currentPlaceId: string;
 }
@@ -18,5 +20,6 @@ export type RootStackParamList = {
     ParticipantSetup: undefined;
     Map: {
         participants: Participant[];
+        activeParticipantId?: string;
     };
 };

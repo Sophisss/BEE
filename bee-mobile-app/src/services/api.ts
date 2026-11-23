@@ -137,6 +137,7 @@ export async function refreshParticipantsApi(): Promise<Participant[]> {
             id: p.id,
             name: `${participantLabel}${positionText}`,
             rawName: p.name || p.id,
+            type: p.type,
             attributes: p.attributes || {},
             currentPlaceId: p.position || 'null',
         };

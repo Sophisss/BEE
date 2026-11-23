@@ -14,6 +14,7 @@ import {
     updateParticipantAttributesApi,
 } from '../services/api';
 import {styles} from './ParticipantSetupScreen.styles';
+import {isDeviceParticipant} from '../utils/participantVisibility';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ParticipantSetup'>;
 
@@ -174,10 +175,13 @@ export const ParticipantSetupScreen: React.FC<Props> = ({navigation}) => {
     const [isSaving, setIsSaving] = useState<boolean>(false);
     const [isConfirmModalVisible, setIsConfirmModalVisible] = useState<boolean>(false);
 
-    const currentParticipant = useMemo(() => {
-        if (!participants || participants.length === 0) return undefined;
-        return participants.find((p) => p.id === selectedParticipantId) || participants[0];
-    }, [participants, selectedParticipantId]);
+    const selectableParticipants = useMemo(
+        () => participants.filter((participant) => !isDeviceParticipant(participant)),
+        [participants]
+    );
+    const currentParticipant = useMemo(() =>
+        selectableParticipants.find((p) => p.id === selectedParticipantId) || selectableParticipants[0],
+        [selectableParticipants, selectedParticipantId]);
 
     const isCurrentParticipantReadOnly = useMemo(() => {
         if (!currentParticipant) return false;
@@ -227,11 +231,14 @@ export const ParticipantSetupScreen: React.FC<Props> = ({navigation}) => {
 
             setParticipants(sanitizedParticipants);
 
-            if (sanitizedParticipants.length > 0) {
+            const selectable = sanitizedParticipants.filter((participant) => !isDeviceParticipant(participant));
+            if (selectable.length > 0) {
                 setSelectedParticipantId((prevId) => {
-                    const exists = sanitizedParticipants.some((p) => p.id === prevId);
-                    return exists ? prevId : sanitizedParticipants[0].id;
+                    const exists = selectable.some((p) => p.id === prevId);
+                    return exists ? prevId : selectable[0].id;
                 });
+            } else {
+                setSelectedParticipantId('');
             }
 
             if (Array.isArray(places)) {
@@ -324,7 +331,7 @@ export const ParticipantSetupScreen: React.FC<Props> = ({navigation}) => {
 
             setConfirmedParticipantIds((prev) => new Set(prev).add(activeId));
 
-            navigation.navigate('Map', { participants: updatedParticipantsList });
+            navigation.navigate('Map', { participants: updatedParticipantsList, activeParticipantId: activeId });
         } catch (error: any) {
             setConfirmedParticipantIds((prev) => {
                 const next = new Set(prev);
@@ -342,10 +349,14 @@ export const ParticipantSetupScreen: React.FC<Props> = ({navigation}) => {
         const activeId = currentParticipant?.id;
         console.log('Start button pressed. Active ID:', activeId, 'ReadOnly:', isCurrentParticipantReadOnly);
 
-        if (!activeId || participants.length === 0) return;
+        if (participants.length === 0) return;
+        if (!activeId) {
+            navigation.navigate('Map', { participants });
+            return;
+        }
 
         if (isCurrentParticipantReadOnly) {
-            navigation.navigate('Map', { participants });
+            navigation.navigate('Map', { participants, activeParticipantId: activeId });
             return;
         }
 
@@ -407,7 +418,7 @@ export const ParticipantSetupScreen: React.FC<Props> = ({navigation}) => {
                 {/* Dropdown Selector Section */}
                 <Text style={styles.sectionTitle}>SELECT PARTICIPANT:</Text>
                 <ParticipantDropdown
-                    participants={participants}
+                    participants={selectableParticipants}
                     selectedParticipantId={currentParticipant?.id || ''}
                     isOpen={isDropdownOpen}
                     onToggle={() => setIsDropdownOpen(!isDropdownOpen)}
@@ -437,17 +448,17 @@ export const ParticipantSetupScreen: React.FC<Props> = ({navigation}) => {
                 <TouchableOpacity
                     style={[
                         styles.startButton,
-                        (!currentParticipant || participants.length === 0 || isSaving) && styles.disabledButton,
+                        (participants.length === 0 || isSaving) && styles.disabledButton,
                     ]}
                     onPress={handleStartSimulation}
-                    disabled={!currentParticipant || participants.length === 0 || isSaving}
+                    disabled={participants.length === 0 || isSaving}
                     activeOpacity={0.8}
                 >
                     {isSaving ? (
                         <ActivityIndicator color="#0F172A"/>
                     ) : (
                         <Text style={styles.startButtonText}>
-                            {isCurrentParticipantReadOnly ? 'OPEN MAP ➔' : 'CONFIRM AND OPEN MAP ➔'}
+                            {!currentParticipant || isCurrentParticipantReadOnly ? 'OPEN MAP ➔' : 'CONFIRM AND OPEN MAP ➔'}
                         </Text>
                     )}
                 </TouchableOpacity>

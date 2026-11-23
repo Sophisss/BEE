@@ -26,6 +26,7 @@ import {
     TourResult,
 } from '../services/navigationService';
 import {styles} from './MapScreen.styles';
+import {isDeviceParticipant} from '../utils/participantVisibility';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Map'>;
 
@@ -122,7 +123,20 @@ export const MapScreen: React.FC<Props> = ({route}) => {
     const isWideLayout = Platform.OS === 'web' && windowWidth >= 768;
     const [panelsHeight, setPanelsHeight] = useState<number>();
     const [participants, setParticipants] = useState<Participant[]>(route.params?.participants || []);
-    const [activeParticipantId, setActiveParticipantId] = useState<string>(participants[0]?.id || '');
+    const [activeParticipantId, setActiveParticipantId] = useState<string>(
+        () => participants.find((p) => p.id === route.params?.activeParticipantId && !isDeviceParticipant(p))?.id
+            || participants.find((p) => !isDeviceParticipant(p))?.id || ''
+    );
+    const [showDevices, setShowDevices] = useState(false);
+    const selectableParticipants = useMemo(
+        () => participants.filter((participant) => !isDeviceParticipant(participant)),
+        [participants]
+    );
+    useEffect(() => {
+        if (!selectableParticipants.some((p) => p.id === activeParticipantId)) {
+            setActiveParticipantId(selectableParticipants[0]?.id || '');
+        }
+    }, [selectableParticipants, activeParticipantId]);
     const [environment, setEnvironment] = useState<EnvironmentData>({places: [], edges: []});
     const [positionInput, setPositionInput] = useState('');
     const [latitudeInput, setLatitudeInput] = useState('');
@@ -393,8 +407,6 @@ export const MapScreen: React.FC<Props> = ({route}) => {
 
     // --- PERIODIC ENVIRONMENT POLLING & AUTOMATIC RE-ROUTING ---
     useEffect(() => {
-        if (!activeParticipantId) return;
-
         const fetchEnvironmentData = async () => {
             try {
                 if (isSwitchingParticipantRef.current) return;
@@ -443,6 +455,7 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                 }
 
                 await reloadPendingActions(false);
+                if (!activeParticipantId) return;
 
                 const freshParticipant = participantsList?.find((p) => p.id === activeParticipantId);
                 const freshPos = freshParticipant?.currentPlaceId;
@@ -795,6 +808,18 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                 <Text style={styles.headerSubtitle}>
                     Simulate participant movements and manage local place attributes in real time.
                 </Text>
+                <TouchableOpacity
+                    style={[styles.deviceToggle, showDevices && styles.deviceToggleActive]}
+                    onPress={() => setShowDevices((visible) => !visible)}
+                    accessibilityRole="button"
+                    accessibilityState={{checked: showDevices}}
+                    accessibilityLabel={showDevices ? 'Hide sensors and actuators on the map' : 'Show sensors and actuators on the map'}
+                >
+                    <Text style={styles.deviceToggleText}>
+                        {showDevices ? 'Hide sensors & actuators' : 'Show sensors & actuators'}
+                    </Text>
+                </TouchableOpacity>
+                {showDevices && <Text style={styles.deviceHint}>Purple badges group devices by place. Tap a badge for details.</Text>}
 
                 {environment.places.length === 0 && (
                     <View style={{padding: 20, alignItems: 'center', justifyContent: 'center'}}>
@@ -808,6 +833,7 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                     <LeafletMapView
                         environment={environment}
                         participants={participants}
+                        showDevices={showDevices}
                         activeParticipantId={activeParticipantId}
                         activeTourSteps={combinedMapSteps}
                         targetPlaceIds={activeTour?.targetPlaceIds}
@@ -860,7 +886,7 @@ export const MapScreen: React.FC<Props> = ({route}) => {
 
                 {/* PARTICIPANT TABS */}
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.selectorContainer}>
-                    {participants.map((p) => {
+                    {selectableParticipants.map((p) => {
                         const isActive = p.id === activeParticipantId;
                         return (
                             <TouchableOpacity
@@ -898,7 +924,7 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                         <TouchableOpacity
                             style={[styles.manualButton, isUpdatingPosition && {opacity: 0.6}]}
                             onPress={handleManualMove}
-                            disabled={isUpdatingPosition}
+                            disabled={isUpdatingPosition || !activeParticipantId}
                         >
                             {isUpdatingPosition ? (
                                 <ActivityIndicator size="small" color="#0F172A"/>
@@ -911,7 +937,7 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                         <TouchableOpacity
                             style={styles.secondaryButton}
                             onPress={loadCurrentPosition}
-                            disabled={isUpdatingPosition}
+                            disabled={isUpdatingPosition || !activeParticipantId}
                         >
                             <Text style={styles.secondaryButtonText}>LOAD CURRENT POSITION</Text>
                         </TouchableOpacity>
@@ -939,13 +965,14 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                         <TouchableOpacity
                             style={styles.secondaryButton}
                             onPress={usePhoneGps}
+                            disabled={!activeParticipantId}
                         >
                             <Text style={styles.secondaryButtonText}>USE PHONE GPS</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                             style={[styles.manualButton, isUpdatingPosition && {opacity: 0.6}]}
                             onPress={handleSetPositionFromCoordinates}
-                            disabled={isUpdatingPosition}
+                            disabled={isUpdatingPosition || !activeParticipantId}
                         >
                             {isUpdatingPosition ? (
                                 <ActivityIndicator size="small" color="#0F172A"/>

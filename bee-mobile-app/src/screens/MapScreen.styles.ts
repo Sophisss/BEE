@@ -18,6 +18,29 @@ export const styles = StyleSheet.create({
         fontSize: 13,
         color: '#94A3B8',
     },
+    deviceToggle: {
+        alignSelf: 'flex-start',
+        marginTop: 12,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: '#8B5CF6',
+        backgroundColor: '#1E293B',
+    },
+    deviceToggleActive: {
+        backgroundColor: '#4C1D95',
+    },
+    deviceToggleText: {
+        color: '#EDE9FE',
+        fontWeight: '600',
+        fontSize: 12,
+    },
+    deviceHint: {
+        color: '#C4B5FD',
+        fontSize: 12,
+        marginTop: 6,
+    },
     sectionHeader: {
         fontSize: 11,
         fontWeight: 'bold',
