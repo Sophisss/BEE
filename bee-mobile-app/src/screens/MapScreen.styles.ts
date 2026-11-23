@@ -278,6 +278,16 @@ export const styles = StyleSheet.create({
         fontWeight: '600',
         color: '#0f172a',
     },
+    accordionHeading: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: 8,
+    },
+    logicalCount: {
+        fontSize: 11,
+        color: '#64748b',
+    },
     accordionContent: {
         paddingHorizontal: 12,
         paddingVertical: 8,
@@ -285,18 +295,105 @@ export const styles = StyleSheet.create({
         borderTopWidth: 1,
         borderTopColor: '#e2e8f0',
     },
+    logicalGroupBy: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        marginBottom: 8,
+    },
+    logicalGroupByLabel: {
+        fontSize: 12,
+        fontWeight: '600',
+        color: '#334155',
+    },
+    logicalSelectedAttributes: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 6,
+        marginBottom: 8,
+    },
+    logicalAttributeChip: {
+        backgroundColor: '#e0f2fe',
+        borderRadius: 6,
+        paddingHorizontal: 8,
+        paddingVertical: 5,
+    },
+    logicalAttributeChipText: {
+        color: '#075985',
+        fontSize: 12,
+        fontWeight: '600',
+    },
+    logicalPickerContainer: {
+        flex: 1,
+        borderWidth: 1,
+        borderColor: '#cbd5e1',
+        borderRadius: 6,
+        backgroundColor: '#ffffff',
+        overflow: 'hidden',
+    },
+    logicalPicker: {
+        color: '#334155',
+    },
+    logicalGroupTitle: {
+        fontSize: 12,
+        fontWeight: '700',
+        color: '#475569',
+        marginTop: 8,
+        marginBottom: 2,
+    },
+    logicalGroupChildren: {
+        paddingLeft: 8,
+        borderLeftWidth: 1,
+        borderLeftColor: '#cbd5e1',
+    },
     logicalItem: {
-        paddingVertical: 4,
+        paddingVertical: 8,
+        borderBottomWidth: 1,
+        borderBottomColor: '#e2e8f0',
+    },
+    logicalItemHeading: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
     },
     logicalItemName: {
         fontSize: 13,
         fontWeight: '600',
         color: '#1e293b',
     },
-    logicalItemId: {
-        fontSize: 12,
-        fontFamily: 'monospace',
+    logicalDetailsToggle: {
+        fontSize: 11,
+        color: '#0369a1',
+    },
+    logicalItemAttribute: {
+        fontSize: 11,
+        color: '#475569',
+        marginTop: 2,
+    },
+    logicalItemDetails: {
+        marginTop: 6,
+        paddingTop: 4,
+        paddingLeft: 8,
+        borderLeftWidth: 2,
+        borderLeftColor: '#cbd5e1',
+    },
+    logicalItemAttributeRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        gap: 8,
+        paddingVertical: 2,
+    },
+    logicalItemAttributeKey: {
+        flex: 1,
+        fontSize: 11,
         color: '#64748b',
+    },
+    logicalItemAttributeValue: {
+        flex: 1,
+        fontSize: 11,
+        color: '#334155',
+        textAlign: 'right',
     },
     physicalCard: {
         backgroundColor: '#ffffff',

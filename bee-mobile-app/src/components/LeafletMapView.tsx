@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Platform, StyleSheet } from 'react-native';
+import { View, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Participant } from '../types/navigation';
 import { EnvironmentData, Place } from '../types/environment';
@@ -25,6 +25,8 @@ interface LeafletMapViewProps {
     activeParticipantId: string;
     activeTourSteps?: TourStep[];
     targetPlaceIds?: string[]; // Array of target POI place IDs
+    isWideLayout?: boolean;
+    wideHeight?: number;
 }
 
 /**
@@ -298,6 +300,11 @@ const generateLeafletHTML = (
                     }).addTo(window.mapInstance);
                 }
                 const map = window.mapInstance;
+                if (typeof ResizeObserver !== 'undefined') {
+                    new ResizeObserver(function() {
+                        map.invalidateSize({ pan: false });
+                    }).observe(document.getElementById('map'));
+                }
                 const polygons = ${JSON.stringify(polygonsData)};
                 const lines = ${JSON.stringify(linesData)};
                 const historyPath = ${JSON.stringify(historyPathCoords)};
@@ -441,7 +448,10 @@ export const LeafletMapView: React.FC<LeafletMapViewProps> = ({
                                                                   activeParticipantId,
                                                                   activeTourSteps = [],
                                                                   targetPlaceIds = [],
+                                                                  isWideLayout = false,
+                                                                  wideHeight,
                                                               }) => {
+    const { height: windowHeight } = useWindowDimensions();
     const placeCentersById = useMemo(() => {
         return calculatePlaceCentroids(environment.places);
     }, [environment.places]);
@@ -458,13 +468,16 @@ export const LeafletMapView: React.FC<LeafletMapViewProps> = ({
     }, [environment, participants, activeParticipantId, placeCentersById, activeTourSteps, targetPlaceIds]);
 
     return (
-        <View style={styles.mapContainer}>
+        <View style={[
+            styles.mapContainer,
+            isWideLayout
+                ? [styles.wideMapContainer, { height: Math.max(wideHeight ?? 400, 400) }]
+                : { height: Math.min(Math.max(windowHeight * 0.55, 300), 600) },
+        ]}>
             {Platform.OS === 'web' ? (
                 <iframe
                     title="Leaflet Map"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
+                    style={{ border: 0, position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
                     srcDoc={leafletHTML}
                 />
             ) : (
@@ -480,13 +493,14 @@ export const LeafletMapView: React.FC<LeafletMapViewProps> = ({
 
 const styles = StyleSheet.create({
     mapContainer: {
-        flex: Platform.OS === 'web' ? 2 : 1,
-        height: 600,
         borderRadius: 12,
         overflow: 'hidden',
         borderWidth: 1,
         borderColor: '#cbd5e1',
         backgroundColor: '#ffffff',
+    },
+    wideMapContainer: {
+        flex: 2,
     },
     webView: {
         flex: 1,

@@ -1,5 +1,5 @@
 import React, {useState, useEffect, useMemo, useRef, useCallback} from 'react';
-import {View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Platform, Modal} from 'react-native';
+import {View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Platform, Modal, useWindowDimensions} from 'react-native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {RootStackParamList, Participant, PendingAction} from '../types/navigation';
 import {PlaceAttributesCard} from '../components/PlaceAttributesCard';
@@ -36,6 +36,17 @@ interface ExtendedPlace extends Place {
     is_accessible?: boolean;
 }
 
+interface LogicalPlaceData {
+    name?: string;
+    contains?: string[];
+    conditions?: {
+        attribute: string;
+        operator: string;
+        value: unknown;
+    }[];
+    operator?: string;
+}
+
 /**
  * Checks whether a place is closed or inaccessible based on its status and attributes.
  */
@@ -58,7 +69,58 @@ const isPlaceClosed = (place?: Place): boolean => {
     return false;
 };
 
+const matchesLogicalCondition = (
+    place: Place,
+    condition: NonNullable<LogicalPlaceData['conditions']>[number]
+): boolean => {
+    const actualValue = place.attributes?.[condition.attribute];
+
+    switch (condition.operator) {
+        case '==':
+            return actualValue != null && String(actualValue) === String(condition.value);
+        case '!=':
+            return actualValue == null || String(actualValue) !== String(condition.value);
+        case '>':
+        case '<':
+        case '>=':
+        case '<=': {
+            const actualNumber = Number(actualValue);
+            const expectedNumber = Number(condition.value);
+            if (!Number.isFinite(actualNumber) || !Number.isFinite(expectedNumber)) return false;
+            if (condition.operator === '>') return actualNumber > expectedNumber;
+            if (condition.operator === '<') return actualNumber < expectedNumber;
+            if (condition.operator === '>=') return actualNumber >= expectedNumber;
+            return actualNumber <= expectedNumber;
+        }
+        default:
+            return false;
+    }
+};
+
+const getLogicalPlaceMemberIds = (
+    logicalPlace: LogicalPlaceData,
+    places: Place[]
+): string[] => {
+    if (Array.isArray(logicalPlace.contains)) {
+        return logicalPlace.contains
+            .map((reference) => places.find((place) => place.id === reference || place.name === reference)?.id)
+            .filter((id): id is string => id !== undefined);
+    }
+
+    const conditions = logicalPlace.conditions ?? [];
+    if (conditions.length === 0) return [];
+
+    const matches = (place: Place) => logicalPlace.operator?.toUpperCase() === 'OR'
+        ? conditions.some((condition) => matchesLogicalCondition(place, condition))
+        : conditions.every((condition) => matchesLogicalCondition(place, condition));
+
+    return places.filter(matches).map((place) => place.id);
+};
+
 export const MapScreen: React.FC<Props> = ({route}) => {
+    const {width: windowWidth} = useWindowDimensions();
+    const isWideLayout = Platform.OS === 'web' && windowWidth >= 768;
+    const [panelsHeight, setPanelsHeight] = useState<number>();
     const [participants, setParticipants] = useState<Participant[]>(route.params?.participants || []);
     const [activeParticipantId, setActiveParticipantId] = useState<string>(participants[0]?.id || '');
     const [environment, setEnvironment] = useState<EnvironmentData>({places: [], edges: []});
@@ -175,12 +237,9 @@ export const MapScreen: React.FC<Props> = ({route}) => {
 
                 if (rawLpData && rawLpData.length > 0) {
                     const normalizedLp: Record<string, string[]> = {};
-                    rawLpData.forEach((logicalGroup: any) => {
+                    rawLpData.forEach((logicalGroup: LogicalPlaceData) => {
                         const groupName = logicalGroup.name || 'Uncategorized';
-                        const conditions = logicalGroup.conditions || [];
-                        normalizedLp[groupName] = ppData
-                            .filter((place: any) => conditions.every((cond: any) => matchesLogicalCondition(place, cond)))
-                            .map((place: any) => place.id || place.name);
+                        normalizedLp[groupName] = getLogicalPlaceMemberIds(logicalGroup, ppData);
                     });
                     setLogicalPlaces(normalizedLp);
                 }
@@ -305,36 +364,6 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         setPositionInput(activeParticipant?.currentPlaceId || '');
     }, [activeParticipantId, activeParticipant?.currentPlaceId]);
 
-    /**
-     * Evaluates logical conditions against physical place attributes.
-     */
-    const matchesLogicalCondition = (place: any, condition: any) => {
-        const attrs = place?.attributes || {};
-        const actualVal = attrs[condition.attribute];
-        const expectedVal = condition.value;
-
-        switch (condition.operator) {
-            case '==':
-                return actualVal === expectedVal;
-            case '!=':
-                return actualVal !== expectedVal;
-            case '>':
-            case '<':
-            case '>=':
-            case '<=': {
-                const actualNumber = Number(actualVal);
-                const expectedNumber = Number(expectedVal);
-                if (!Number.isFinite(actualNumber) || !Number.isFinite(expectedNumber)) return false;
-                if (condition.operator === '>') return actualNumber > expectedNumber;
-                if (condition.operator === '<') return actualNumber < expectedNumber;
-                if (condition.operator === '>=') return actualNumber >= expectedNumber;
-                return actualNumber <= expectedNumber;
-            }
-            default:
-                return false;
-        }
-    };
-
     // --- REFRESH PENDING ACTIONS HELPER ---
     const reloadPendingActions = useCallback(async (showLoading = false) => {
         if (!activeParticipantId) return;
@@ -406,12 +435,9 @@ export const MapScreen: React.FC<Props> = ({route}) => {
 
                 if (rawLpData && rawLpData.length > 0) {
                     const normalizedLp: Record<string, string[]> = {};
-                    rawLpData.forEach((logicalGroup: any) => {
+                    rawLpData.forEach((logicalGroup: LogicalPlaceData) => {
                         const groupName = logicalGroup.name || 'Uncategorized';
-                        const conditions = logicalGroup.conditions || [];
-                        normalizedLp[groupName] = ppData
-                            .filter((place: any) => conditions.every((cond: any) => matchesLogicalCondition(place, cond)))
-                            .map((place: any) => place.id || place.name);
+                        normalizedLp[groupName] = getLogicalPlaceMemberIds(logicalGroup, ppData);
                     });
                     setLogicalPlaces(normalizedLp);
                 }
@@ -780,16 +806,23 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                 )}
 
                 {/* MAIN GRID */}
-                <View style={{flexDirection: Platform.OS === 'web' ? 'row' : 'column', gap: 16, marginVertical: 15}}>
+                <View style={{flexDirection: isWideLayout ? 'row' : 'column', gap: 16, marginVertical: 15}}>
                     <LeafletMapView
                         environment={environment}
                         participants={participants}
                         activeParticipantId={activeParticipantId}
                         activeTourSteps={combinedMapSteps}
                         targetPlaceIds={activeTour?.targetPlaceIds}
+                        isWideLayout={isWideLayout}
+                        wideHeight={panelsHeight}
                     />
 
-                    <View style={{flex: Platform.OS === 'web' ? 1 : 1, gap: 16, maxHeight: 300}}>
+                    <View
+                        style={{flex: 1, gap: 16, ...(isWideLayout && {alignSelf: 'flex-start'})}}
+                        onLayout={isWideLayout ? (event) => {
+                            setPanelsHeight(event.nativeEvent.layout.height);
+                        } : undefined}
+                    >
                         <LogicalPlacesPanel logicalPlaces={logicalPlaces} places={environment.places}/>
 
                         {/* PHYSICAL PLACES PANEL */}
