@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import org.unicam.intermediate.models.dto.TourResponse;
 import org.unicam.intermediate.models.pojo.Participant;
 import org.unicam.intermediate.service.ProcessVariableService;
+import org.unicam.intermediate.service.environmental.DeviceInstanceService;
 import org.unicam.intermediate.service.environmental.EnvironmentalTaskRegistry;
 import org.unicam.intermediate.service.environmental.ParticipantTourService;
 import org.unicam.intermediate.service.participant.ParticipantDataService;
@@ -36,17 +37,20 @@ public class GenericTaskExecutionListener implements ExecutionListener {
     private final ParticipantDataService participantDataService;
     private final ParticipantTourService participantTourService;
     private final ProcessVariableService processVariableService;
+    private final DeviceInstanceService deviceInstanceService;
 
     public GenericTaskExecutionListener(EnvironmentalTaskRegistry environmentalTaskRegistry,
                                         ParticipantService participantService,
                                         ParticipantDataService participantDataService,
                                         ParticipantTourService participantTourService,
-                                        ProcessVariableService processVariableService) {
+                                        ProcessVariableService processVariableService,
+                                        DeviceInstanceService deviceInstanceService) {
         this.environmentalTaskRegistry = environmentalTaskRegistry;
         this.participantService = participantService;
         this.participantDataService = participantDataService;
         this.participantTourService = participantTourService;
         this.processVariableService = processVariableService;
+        this.deviceInstanceService = deviceInstanceService;
     }
 
     @Override
@@ -59,6 +63,7 @@ public class GenericTaskExecutionListener implements ExecutionListener {
     }
 
     private void handleStart(DelegateExecution execution) {
+        deviceInstanceService.initializeDevice(execution);
         initializeAttributesIfMissing(execution);
 
         String guardValue = extractGuardValue(execution);

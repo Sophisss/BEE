@@ -14,6 +14,7 @@ import org.camunda.bpm.model.xml.instance.ModelElementInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.unicam.intermediate.service.environmental.DeviceInstanceService;
 import java.util.Collection;
 
 import java.util.*;
@@ -43,7 +44,20 @@ public class ParticipantService {
         CollaborationData collabData = getCollaborationData(execution);
         String currentProcessKey = getCurrentProcessKey(execution);
 
-        return collabData.getParticipantByProcessKey(currentProcessKey);
+        org.unicam.intermediate.models.Participant template = collabData.getParticipantByProcessKey(currentProcessKey);
+        if (DeviceInstanceService.isDeviceInstance(execution.getProcessInstanceId(), execution.getProcessBusinessKey())) {
+            Object instanceId = execution.getVariable("participantId");
+            if (template == null || !(instanceId instanceof String id)
+                    || !id.equals(execution.getProcessBusinessKey())
+                    || participantDataService.getParticipant(id).isEmpty()) {
+                throw new IllegalStateException("Device instance has no registered participant");
+            }
+            org.unicam.intermediate.models.Participant instance = new org.unicam.intermediate.models.Participant(
+                    id, template.getRole(), template.getDisplayName(), template.getProcessDefinitionKey());
+            instance.setAttributes(new HashMap<>(template.getAttributes()));
+            return instance;
+        }
+        return template;
     }
 
     /**

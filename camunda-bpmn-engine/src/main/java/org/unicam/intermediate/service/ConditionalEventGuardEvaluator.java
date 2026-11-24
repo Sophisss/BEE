@@ -10,6 +10,7 @@ import org.unicam.intermediate.service.participant.ParticipantService;
 
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.regex.Matcher;
@@ -34,6 +35,7 @@ public class ConditionalEventGuardEvaluator {
     private final ParticipantDataService participantDataService;
     private final ParticipantService participantService;
     private final ConcurrentMap<String, Boolean> previousResults = new ConcurrentHashMap<>();
+    private final Set<String> reportedMissingZones = ConcurrentHashMap.newKeySet();
 
     public ConditionalEventGuardEvaluator(EnvironmentDataService environmentDataService,
                                           ParticipantDataService participantDataService,
@@ -105,9 +107,13 @@ public class ConditionalEventGuardEvaluator {
         String expected = unquote(matcher.group(5).trim());
         var places = environmentDataService.getPhysicalPlacesInSameLogicalPlace(position.get());
 
+        // Log a warning if no physical places are found for the zone condition, but only log it once per unique combination of activityId and expression.
         if (places.isEmpty()) {
-            log.warn("[ConditionalEventEvaluator] No physical places found for zone condition '{}' | activity={}",
-                    expression, activityId);
+            String warningKey = activityId + "|" + expression;
+            if (reportedMissingZones.add(warningKey)) {
+                log.warn("[ConditionalEventEvaluator] No physical places found for zone condition '{}' | activity={}",
+                        expression, activityId);
+            }
             return false;
         }
 
@@ -200,7 +206,7 @@ public class ConditionalEventGuardEvaluator {
             if (logicalPlaceId.isPresent()
                     && ("count".equalsIgnoreCase(attributeKey) || "size".equalsIgnoreCase(attributeKey))) {
                 int actualCount = environmentDataService.countPhysicalPlacesInLogicalPlace(logicalPlaceId.get());
-                log.info("[DEBUG-CONDITIONAL] Logical place: '{}' | Attribute: '{}' | Actual Value: '{}' | Condition: '{}'",
+                log.debug("[DEBUG-CONDITIONAL] Logical place: '{}' | Attribute: '{}' | Actual Value: '{}' | Condition: '{}'",
                         placeId, attributeKey, actualCount, resolvedExpression);
                 return compare(actualCount, operator, expectedText);
             }
@@ -213,7 +219,7 @@ public class ConditionalEventGuardEvaluator {
 
             Object actualValue = attrValueOpt.get();
             String actualText = String.valueOf(actualValue).trim();
-            log.info("[DEBUG-CONDITIONAL] Place: '{}' | Attribute: '{}' | Actual Value: '{}' | Condition: '{}'",
+            log.debug("[DEBUG-CONDITIONAL] Place: '{}' | Attribute: '{}' | Actual Value: '{}' | Condition: '{}'",
                     placeId, attributeKey, actualText, resolvedExpression);
 
             Matcher attributeReference = ATTRIBUTE_REFERENCE_PATTERN.matcher(expectedOperand);

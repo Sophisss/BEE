@@ -7,6 +7,7 @@ import org.camunda.bpm.model.bpmn.Bpmn;
 import org.camunda.bpm.model.bpmn.BpmnModelInstance;
 import org.camunda.bpm.model.bpmn.instance.Participant;
 import org.unicam.intermediate.service.environmental.EnvironmentDataService;
+import org.unicam.intermediate.service.environmental.DeviceInstanceService;
 import org.unicam.intermediate.service.participant.ParticipantDataService;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -32,14 +33,17 @@ public class DeploymentJsonLogger {
     private final RepositoryService repositoryService;
     private final EnvironmentDataService environmentDataService;
     private final ParticipantDataService participantDataService;
+    private final DeviceInstanceService deviceInstanceService;
     private final Set<String> seenDeploymentIds = ConcurrentHashMap.newKeySet();
 
     public DeploymentJsonLogger(RepositoryService repositoryService,
                                 EnvironmentDataService environmentDataService,
-                                ParticipantDataService participantDataService) {
+                                ParticipantDataService participantDataService,
+                                DeviceInstanceService deviceInstanceService) {
         this.repositoryService = repositoryService;
         this.environmentDataService = environmentDataService;
         this.participantDataService = participantDataService;
+        this.deviceInstanceService = deviceInstanceService;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -69,7 +73,7 @@ public class DeploymentJsonLogger {
 
         List<Deployment> newDeployments = new ArrayList<>();
         for (Deployment deployment : latestDeployments) {
-            if (seenDeploymentIds.add(deployment.getId())) {
+            if (!seenDeploymentIds.contains(deployment.getId())) {
                 newDeployments.add(deployment);
             }
         }
@@ -78,7 +82,13 @@ public class DeploymentJsonLogger {
         newDeployments.sort(Comparator.comparing(Deployment::getDeploymentTime));
 
         for (Deployment deployment : newDeployments) {
-            processDeploymentResources(deployment);
+            try {
+                processDeploymentResources(deployment);
+                seenDeploymentIds.add(deployment.getId());
+            } catch (RuntimeException e) {
+                log.error("[DeploymentJsonLogger] Deployment '{}' initialization failed; will retry",
+                        deployment.getId(), e);
+            }
         }
     }
 
@@ -89,20 +99,24 @@ public class DeploymentJsonLogger {
             return;
         }
 
-        logJsonResources(deployment, resourceNames);
+        boolean environmentApplied = logJsonResources(deployment, resourceNames);
         logCollaborationParticipants(deployment, resourceNames);
+        if (environmentApplied) {
+            deviceInstanceService.startForDeployment(deployment.getId());
+        }
     }
 
-    private void logJsonResources(Deployment deployment, List<String> resourceNames) {
+    private boolean logJsonResources(Deployment deployment, List<String> resourceNames) {
 
         List<String> jsonResources = resourceNames.stream()
                 .filter(name -> name != null && name.toLowerCase().endsWith(".json"))
                 .toList();
 
         if (jsonResources.isEmpty()) {
-            return;
+            return false;
         }
 
+        boolean applied = false;
         log.info("[DeploymentJsonLogger] New deployment '{}' ({}) has JSON resources: {}",
                 deployment.getName(), deployment.getId(), jsonResources);
 
@@ -118,6 +132,7 @@ public class DeploymentJsonLogger {
                 String source = deployment.getId() + "/" + resourceName;
 
                 boolean environmentApplied = environmentDataService.loadEnvironmentFromJsonContent(content, source);
+                applied |= environmentApplied;
                 int loadedParticipants = participantDataService.loadParticipantsFromJsonContent(content, source);
 
                 if (environmentApplied || loadedParticipants > 0) {
@@ -132,6 +147,7 @@ public class DeploymentJsonLogger {
                         resourceName, deployment.getId(), e.getMessage(), e);
             }
         }
+        return applied;
     }
 
     private void logCollaborationParticipants(Deployment deployment, List<String> resourceNames) {

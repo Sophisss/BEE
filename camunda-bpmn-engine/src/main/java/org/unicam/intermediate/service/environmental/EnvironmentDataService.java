@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import com.fasterxml.jackson.databind.JsonNode;
 
 @Service
@@ -39,6 +40,7 @@ public class EnvironmentDataService {
 
     private static final String BREACHED_ARTWORKS_LOGICAL_PLACE = "Breached Artworks";
 
+    private final Set<String> reportedAmbiguousZones = ConcurrentHashMap.newKeySet();
     private final RepositoryService repositoryService;
     private final ObjectMapper objectMapper;
     private final ExternalAttributeRefreshService externalAttributeRefreshService;
@@ -144,11 +146,11 @@ public class EnvironmentDataService {
         return data != null && data.getLogicalPlaces() != null ? data.getLogicalPlaces() : List.of();
     }
 
+    private record ZoneCandidate(LogicalPlace logicalPlace, List<PhysicalPlace> members, boolean spatial) {}
+
     /**
-     * Returns the physical places belonging to the logical zone containing the
-     * supplied physical place. Entrances and sensors may be outside the
-     * explicit {@code contains} list, so their adjacent place is used to infer
-     * the zone from the environment graph.
+     * Resolves a physical place's logical zone, including condition-based groups.
+     * An entrance or sensor outside the group can resolve it through an adjacent place.
      */
     public List<PhysicalPlace> getPhysicalPlacesInSameLogicalPlace(String physicalPlaceReference) {
         Optional<String> physicalPlaceId = resolvePhysicalPlaceId(physicalPlaceReference);
@@ -156,25 +158,57 @@ public class EnvironmentDataService {
             return List.of();
         }
 
-        Optional<LogicalPlace> logicalPlace = getLogicalPlaces().stream()
-                .filter(candidate -> candidate.getContains() != null
-                        && candidate.getContains().contains(physicalPlaceId.get()))
-                .findFirst();
+        List<ZoneCandidate> candidates = getLogicalPlaces().stream()
+                .map(logicalPlace -> {
+                    List<PhysicalPlace> members;
+                    if (logicalPlace.getContains() != null) {
+                        members = logicalPlace.getContains().stream()
+                                .map(this::getPhysicalPlace)
+                                .flatMap(Optional::stream)
+                                .toList();
+                    } else {
+                        members = getPhysicalPlaces().stream()
+                                .filter(place -> isPhysicalPlaceInLogicalPlace(place.getId(), logicalPlace.getId()))
+                                .toList();
+                    }
 
-        if (logicalPlace.isEmpty()) {
-            logicalPlace = getLogicalPlaces().stream()
-                    .filter(candidate -> candidate.getContains() != null)
-                    .filter(candidate -> getEdges().stream().anyMatch(edge ->
-                            isAdjacent(edge, physicalPlaceId.get(), candidate.getContains())))
-                    .findFirst();
+                    boolean spatial = logicalPlace.getContains() != null
+                            || (logicalPlace.getConditions() != null
+                            && logicalPlace.getConditions().stream().anyMatch(condition ->
+                                    condition != null && "zone".equalsIgnoreCase(condition.getAttribute())));
+                    return new ZoneCandidate(logicalPlace, members, spatial);
+                })
+                .filter(candidate -> !candidate.members().isEmpty())
+                .toList();
+
+        for (boolean spatial : new boolean[]{true, false}) {
+            for (boolean adjacent : new boolean[]{false, true}) {
+                List<ZoneCandidate> matches = candidates.stream()
+                        .filter(candidate -> candidate.spatial() == spatial)
+                        .filter(candidate -> adjacent
+                                ? getEdges().stream().anyMatch(edge -> isAdjacent(edge, physicalPlaceId.get(),
+                                        candidate.members().stream().map(PhysicalPlace::getId).toList()))
+                                : candidate.members().stream().anyMatch(place -> physicalPlaceId.get().equals(place.getId())))
+                        .toList();
+                if (matches.size() == 1) {
+                    return matches.get(0).members();
+                }
+                if (matches.size() > 1) {
+                    List<String> logicalPlaceNames = matches.stream()
+                            .map(candidate -> candidate.logicalPlace().getName())
+                            .toList();
+                    String warningKey = physicalPlaceId.get() + "|" + logicalPlaceNames;
+                    if (reportedAmbiguousZones.add(warningKey)) {
+                        log.warn("[EnvironmentDataService] Ambiguous logical zone for place '{}': {}",
+                                physicalPlaceId.get(), logicalPlaceNames);
+                    }
+                    return List.of();
+                }
+            }
         }
 
-        return logicalPlace
-                .map(place -> place.getContains().stream()
-                        .map(this::getPhysicalPlace)
-                        .flatMap(Optional::stream)
-                        .toList())
-                .orElseGet(List::of);
+        log.warn("[EnvironmentDataService] No logical zone found for place '{}'", physicalPlaceId.get());
+        return List.of();
     }
 
     private boolean isAdjacent(Edge edge, String placeId, List<String> zonePlaceIds) {
@@ -315,6 +349,10 @@ public class EnvironmentDataService {
 
         if (logicalPlaceOpt.isEmpty()) {
             return false;
+        }
+
+        if (logicalPlaceOpt.get().getContains() != null) {
+            return logicalPlaceOpt.get().getContains().contains(physicalPlaceOpt.get().getId());
         }
 
         if (BREACHED_ARTWORKS_LOGICAL_PLACE.equalsIgnoreCase(logicalPlaceOpt.get().getName())

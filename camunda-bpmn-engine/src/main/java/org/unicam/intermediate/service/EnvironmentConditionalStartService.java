@@ -96,34 +96,63 @@ public class EnvironmentConditionalStartService {
             );
 
             if (isSatisfied && !wasSatisfied) {
-                Set<String> collaborationBusinessKeys = findCollaborationBusinessKeys(modelInstance);
+                if (hasMultiInstanceParticipant(modelInstance, definition.getKey())) {
+                    Set<String> collaborationBusinessKeys = findCollaborationBusinessKeys(modelInstance);
 
-                if (!collaborationBusinessKeys.isEmpty()) {
-                    for (String businessKey : collaborationBusinessKeys) {
-                        long activeForBusinessKey = runtimeService.createProcessInstanceQuery()
-                                .processDefinitionKey(definition.getKey())
-                                .processInstanceBusinessKey(businessKey)
-                                .active()
-                                .count();
+                    if (!collaborationBusinessKeys.isEmpty()) {
+                        for (String businessKey : collaborationBusinessKeys) {
+                            long activeForBusinessKey = runtimeService.createProcessInstanceQuery()
+                                    .processDefinitionKey(definition.getKey())
+                                    .processInstanceBusinessKey(businessKey)
+                                    .active()
+                                    .count();
 
-                        if (activeForBusinessKey == 0) {
-                            startConditionalProcess(definition, startEvent, guardExpression, businessKey);
+                            if (activeForBusinessKey == 0) {
+                                startConditionalProcess(definition, startEvent, guardExpression, businessKey);
+                            }
                         }
+                    } else {
+                        startSingleConditionalProcessIfNeeded(definition, startEvent, guardExpression);
                     }
-
                 } else {
-                    long activeInstances = runtimeService.createProcessInstanceQuery()
-                            .processDefinitionId(definition.getId())
-                            .active()
-                            .count();
-
-                    if (activeInstances == 0) {
-                        startConditionalProcess(definition, startEvent, guardExpression, DEFAULT_CONDITIONAL_START_BUSINESS_KEY);
-                    }
+                    startSingleConditionalProcessIfNeeded(definition, startEvent, guardExpression);
                 }
             }
 
             lastSatisfiedByStartKey.put(startKey, isSatisfied);
+        }
+    }
+
+    /**
+     * Checks if the given process definition has any participants that are multi-instance and associated with the specified process definition key.
+     * @param modelInstance The BPMN model instance to check for participants.
+     * @param processDefinitionKey The process definition key to match against participant processes.
+     * @return True if there is at least one multi-instance participant associated with the specified process definition key; false otherwise.
+     */
+    private boolean hasMultiInstanceParticipant(BpmnModelInstance modelInstance, String processDefinitionKey) {
+        return modelInstance.getModelElementsByType(Participant.class).stream()
+                .anyMatch(participant -> participant.getProcess() != null
+                        && processDefinitionKey.equals(participant.getProcess().getId())
+                        && participant.getParticipantMultiplicity() != null);
+    }
+
+    /**
+     * Starts a single conditional process instance if there are no active instances of the given process definition.
+     * @param definition The process definition to start an instance of.
+     * @param startEvent The StartEvent that defines the guard condition for starting the process.
+     * @param guardExpression The guard expression that must be satisfied to start the process.
+     */
+    private void startSingleConditionalProcessIfNeeded(ProcessDefinition definition,
+                                                       StartEvent startEvent,
+                                                       String guardExpression) {
+        long activeInstances = runtimeService.createProcessInstanceQuery()
+                .processDefinitionKey(definition.getKey())
+                .active()
+                .count();
+
+        if (activeInstances == 0) {
+            startConditionalProcess(definition, startEvent, guardExpression,
+                    DEFAULT_CONDITIONAL_START_BUSINESS_KEY);
         }
     }
 

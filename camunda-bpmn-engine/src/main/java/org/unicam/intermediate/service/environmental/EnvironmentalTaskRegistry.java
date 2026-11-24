@@ -268,6 +268,9 @@ public class EnvironmentalTaskRegistry {
         }
 
         List<EnvironmentalTaskInfo> completedTasks = new ArrayList<>();
+        Map<String, Map<String, Object>> before = snapshotPlaceAttributes();
+        boolean actionAppliedInBatch = false;
+        boolean nonLocalActionApplied = false;
 
         for (EnvironmentalTaskInfo taskInfo : activeEnvironmentalTasks.values()) {
             if (!executionExists(taskInfo.executionId())) {
@@ -287,7 +290,6 @@ public class EnvironmentalTaskRegistry {
                 continue;
             }
 
-            String processInstanceId = null;
             boolean actionApplied = false;
             try {
                 Execution execution = runtimeService.createExecutionQuery()
@@ -299,8 +301,6 @@ public class EnvironmentalTaskRegistry {
                     completedTasks.add(taskInfo);
                     continue;
                 }
-                processInstanceId = execution.getProcessInstanceId();
-
                 if (actionCheckResult == ActionCheckResult.TIMEOUT) {
                     runtimeService.setVariableLocal(taskInfo.executionId(), BPMN_ERROR_CODE_VAR, FAILED_ACTION_ERROR_CODE);
                     runtimeService.setVariableLocal(
@@ -313,14 +313,13 @@ public class EnvironmentalTaskRegistry {
                     // Esecuzione atomica delle modifiche/assegnazioni di stato solo al completamento
                     applyActionAssignments(taskInfo);
                     actionApplied = true;
+                    actionAppliedInBatch = true;
+                    if (taskInfo.action() == null || !taskInfo.action().contains("myPlace()")) {
+                        nonLocalActionApplied = true;
+                    }
                 }
 
                 runtimeService.signal(taskInfo.executionId());
-                if (actionCheckResult != ActionCheckResult.TIMEOUT) {
-                    // The signal must first move the process to its next wait state.
-                    // Only then can Camunda evaluate newly created conditional events.
-                    environmentChangeNotifier.notifyAllActiveProcessInstances();
-                }
                 completedTasks.add(taskInfo);
                 if (actionCheckResult == ActionCheckResult.TIMEOUT) {
                     log.warn("[EnvironmentalRegistry] Action timer expired -> raised '{}' | activity={} | execution={} | action='{}' | timer={}",
@@ -340,9 +339,6 @@ public class EnvironmentalTaskRegistry {
                 if (isExecutionNotFoundError(e)) {
                     log.warn("[EnvironmentalRegistry] Execution {} already ended for activity {}. Cleaning up stale task.",
                             taskInfo.executionId(), taskInfo.activityId());
-                    if (actionApplied && processInstanceId != null) {
-                        environmentChangeNotifier.notifyAllActiveProcessInstances();
-                    }
                     completedTasks.add(taskInfo);
                     continue;
                 }
@@ -361,6 +357,18 @@ public class EnvironmentalTaskRegistry {
         }
 
         completedTasks.forEach(task -> removeTask(task.executionId(), task.activityId()));
+        if (actionAppliedInBatch && (nonLocalActionApplied || !before.equals(snapshotPlaceAttributes()))) {
+            environmentChangeNotifier.notifyAllActiveProcessInstances();
+        }
+    }
+
+    private Map<String, Map<String, Object>> snapshotPlaceAttributes() {
+        Map<String, Map<String, Object>> snapshot = new LinkedHashMap<>();
+        for (PhysicalPlace place : environmentDataService.getPhysicalPlaces()) {
+            snapshot.put(place.getId(), place.getAttributes() == null
+                    ? null : new LinkedHashMap<>(place.getAttributes()));
+        }
+        return snapshot;
     }
 
     private void applyActionAssignments(EnvironmentalTaskInfo taskInfo) {

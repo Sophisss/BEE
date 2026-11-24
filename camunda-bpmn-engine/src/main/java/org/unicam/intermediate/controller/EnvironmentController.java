@@ -2,10 +2,12 @@ package org.unicam.intermediate.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.camunda.bpm.engine.RepositoryService;
 import org.camunda.bpm.engine.RuntimeService;
 import org.camunda.bpm.engine.TaskService;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
 import org.camunda.bpm.engine.task.Task;
+import org.camunda.bpm.model.bpmn.BpmnModelInstance;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -32,6 +34,7 @@ import java.util.*;
 public class EnvironmentController {
 
     private final EnvironmentDataService environmentDataService;
+    private final DeviceInstanceService deviceInstanceService;
     private final EnvironmentChangeNotifier environmentChangeNotifier;
     private final ParticipantDataService participantDataService;
     private final EnvironmentalTaskRegistry environmentalTaskRegistry;
@@ -42,6 +45,7 @@ public class EnvironmentController {
     private final SensorDataService sensorDataService;
     private final TaskService taskService;
     private final ParticipantService participantService;
+    private final RepositoryService repositoryService;
     private final RuntimeService runtimeService;
     private final BoundParticipantsDiscordanceMonitor boundParticipantsMonitor;
 
@@ -155,7 +159,9 @@ public class EnvironmentController {
                 place.get().setAttributes(new LinkedHashMap<>());
             }
             place.get().getAttributes().put(key, newValue);
-            if (isConditionRelevantAttribute(key)) {
+
+            // Notify all active process instances if the attribute is relevant for conditions
+            if (key != null && !key.trim().isEmpty()) {
                 environmentChangeNotifier.notifyAllActiveProcessInstances();
             }
             log.info("[Environment API] Attribute '{}' for place '{}' set to: {}", key, id, newValue);
@@ -168,10 +174,6 @@ public class EnvironmentController {
 
     }
 
-    private boolean isConditionRelevantAttribute(String key) {
-        return key != null && !key.trim().isEmpty();
-    }
-
     /**
      * Retrieves the list of all participants, merging their local attributes with any attributes stored in the Camunda process variables.
      *
@@ -181,12 +183,29 @@ public class EnvironmentController {
     public ResponseEntity<Response<List<Participant>>> getParticipants() {
         try {
             List<Participant> participants = participantDataService.getParticipants();
+            Set<String> activeParticipantIds = findActiveParticipantIds();
+            Map<String, String> deviceTypes = deviceInstanceService.getDeviceTypes();
 
             for (Participant p : participants) {
                 if (p.getAttributes() == null) {
                     p.setAttributes(new LinkedHashMap<>());
                 }
-
+                String deviceType = deviceTypes.get(p.getId());
+                if (deviceType != null) {
+                    p.getAttributes().putIfAbsent("type", deviceType);
+                }
+                p.setProcessActive(activeParticipantIds.contains(p.getId()));
+                if (!p.isPositionFixed()) {
+                    if (deviceInstanceService.isConfiguredFixedParticipant(p.getId())) {
+                        p.setPositionFixed(true);
+                    } else if (isDeviceParticipant(p)) {
+                        ProcessInstance instance = runtimeService.createProcessInstanceQuery()
+                                .processInstanceId(p.getId())
+                                .active()
+                                .singleResult();
+                        p.setPositionFixed(deviceInstanceService.isConfiguredFixedInstance(instance, p.getPosition()));
+                    }
+                }
                 Task activeTask = findActiveUserTaskForParticipant(p.getId());
                 if (activeTask != null) {
                     Map<String, Object> executionVars = runtimeService.getVariables(activeTask.getProcessInstanceId());
@@ -203,6 +222,39 @@ public class EnvironmentController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Response.error("Failed to retrieve participants: " + e.getMessage()));
         }
+    }
+
+    /**
+     * Finds the IDs of all participants that are currently active in any process instance.
+     * @return A set of active participant IDs.
+     */
+    private Set<String> findActiveParticipantIds() {
+        Set<String> activeParticipantIds = new HashSet<>();
+        List<ProcessInstance> activeInstances = runtimeService.createProcessInstanceQuery()
+                .active()
+                .list();
+
+        for (ProcessInstance instance : activeInstances) {
+            if (DeviceInstanceService.isDeviceInstance(instance.getId(), instance.getBusinessKey())) {
+                activeParticipantIds.add(instance.getId());
+            }
+
+            String processDefinitionKey = repositoryService
+                    .getProcessDefinition(instance.getProcessDefinitionId())
+                    .getKey();
+            BpmnModelInstance model = repositoryService.getBpmnModelInstance(instance.getProcessDefinitionId());
+            Collection<org.camunda.bpm.model.bpmn.instance.Participant> bpmnParticipants =
+                    model.getModelElementsByType(org.camunda.bpm.model.bpmn.instance.Participant.class);
+
+            for (org.camunda.bpm.model.bpmn.instance.Participant participant : bpmnParticipants) {
+                if (participant.getProcess() != null
+                        && processDefinitionKey.equals(participant.getProcess().getId())) {
+                    activeParticipantIds.add(participant.getId());
+                }
+            }
+        }
+
+        return activeParticipantIds;
     }
 
     @GetMapping("/participants/{id}/position")
@@ -515,16 +567,29 @@ public class EnvironmentController {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(Response.error("Participant not found: " + id));
             }
+            if (participant.get().isPositionFixed()) {
+                return ResponseEntity.badRequest()
+                        .body(Response.error("Position is fixed for this device"));
+            }
+
             String newPosition = requestBody.get("position");
             if (newPosition == null || newPosition.isEmpty()) {
                 return ResponseEntity.badRequest()
                         .body(Response.error("Position cannot be empty"));
             }
+
+            List<String> boundPartners = boundParticipantsMonitor.getBoundPartners(id);
+            if (boundPartners.stream()
+                    .map(participantDataService::getParticipant)
+                    .flatMap(Optional::stream)
+                    .anyMatch(Participant::isPositionFixed)) {
+                return ResponseEntity.badRequest()
+                        .body(Response.error("Cannot move a participant bound to a fixed device"));
+            }
             participantDataService.updateParticipantPosition(id, newPosition);
             synchronizeParticipantTour(id);
 
             // Automatically update the positions of any bound partners to ensure consistency in the environment
-            List<String> boundPartners = boundParticipantsMonitor.getBoundPartners(id);
             for (String partnerId : boundPartners) {
                 participantDataService.updateParticipantPosition(partnerId, newPosition);
                 synchronizeParticipantTour(partnerId);
@@ -554,6 +619,10 @@ public class EnvironmentController {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(Response.error("Participant not found: " + id));
             }
+            if (participant.get().isPositionFixed()) {
+                return ResponseEntity.badRequest()
+                        .body(Response.error("Position is fixed for this device"));
+            }
 
             Double latitude = requestBody.get("latitude");
             Double longitude = requestBody.get("longitude");
@@ -565,11 +634,18 @@ public class EnvironmentController {
             Optional<PhysicalPlace> resolvedPlace = environmentDataService.resolvePhysicalPlaceByCoordinates(latitude, longitude);
             String placeId = resolvedPlace.map(PhysicalPlace::getId).orElse(null);
 
+            // Automatically update the positions of any bound partners to ensure consistency in the environment
+            List<String> boundPartners = boundParticipantsMonitor.getBoundPartners(id);
+            if (boundPartners.stream()
+                    .map(participantDataService::getParticipant)
+                    .flatMap(Optional::stream)
+                    .anyMatch(Participant::isPositionFixed)) {
+                return ResponseEntity.badRequest()
+                        .body(Response.error("Cannot move a participant bound to a fixed device"));
+            }
             participantDataService.updateParticipantPosition(id, placeId);
             synchronizeParticipantTour(id);
 
-            // Automatically update the positions of any bound partners to ensure consistency in the environment
-            List<String> boundPartners = boundParticipantsMonitor.getBoundPartners(id);
             for (String partnerId : boundPartners) {
                 participantDataService.updateParticipantPosition(partnerId, placeId);
                 synchronizeParticipantTour(partnerId);
@@ -760,5 +836,21 @@ public class EnvironmentController {
         boolean noTargets = tour.getTargetPlaceIds() == null || tour.getTargetPlaceIds().isEmpty();
         boolean noPath = tour.getNavigationPath() == null || tour.getNavigationPath().isEmpty();
         return noTargets && noPath;
+    }
+
+    /**
+     * Private helper method to determine if a participant is a device participant (sensor or actuator) based on its attributes.
+     * @param participant The participant to check.
+     * @return true if the participant is a device participant, false otherwise.
+     */
+    private boolean isDeviceParticipant(Participant participant) {
+        if (participant.getAttributes() == null) {
+            return false;
+        }
+
+        Object type = participant.getAttributes().getOrDefault(
+                "type", participant.getAttributes().get("Type"));
+        return "sensor".equalsIgnoreCase(String.valueOf(type))
+                || "actuator".equalsIgnoreCase(String.valueOf(type));
     }
 }
