@@ -40,6 +40,7 @@ export const styles = StyleSheet.create({
         color: '#C4B5FD',
         fontSize: 12,
         marginTop: 6,
+        marginBottom: 12,
     },
     sectionHeader: {
         fontSize: 11,

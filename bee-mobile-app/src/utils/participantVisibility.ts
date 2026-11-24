@@ -29,7 +29,8 @@ export function groupDevicesByPlace(participants: Participant[]): Map<string, Pa
     const groups = new Map<string, Participant[]>();
     for (const participant of participants) {
         const place = participant.currentPlaceId;
-        if (!isDeviceParticipant(participant) || !place || place === 'null' || place === 'Unknown') continue;
+        if (!isDeviceParticipant(participant) || participant.processActive !== true
+            || !place || place === 'null' || place === 'Unknown') continue;
         const group = groups.get(place) || [];
         group.push(participant);
         groups.set(place, group);

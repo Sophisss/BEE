@@ -26,7 +26,7 @@ import {
     TourResult,
 } from '../services/navigationService';
 import {styles} from './MapScreen.styles';
-import {isDeviceParticipant} from '../utils/participantVisibility';
+import {getDeviceType, isDeviceParticipant} from '../utils/participantVisibility';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Map'>;
 
@@ -128,15 +128,34 @@ export const MapScreen: React.FC<Props> = ({route}) => {
             || participants.find((p) => !isDeviceParticipant(p))?.id || ''
     );
     const [showDevices, setShowDevices] = useState(false);
+    const [selectedDeviceId, setSelectedDeviceId] = useState('');
+    const [devicePositionInput, setDevicePositionInput] = useState('');
     const selectableParticipants = useMemo(
         () => participants.filter((participant) => !isDeviceParticipant(participant)),
         [participants]
     );
+    const positionableDevices = useMemo(
+        () => participants.filter((participant) =>
+            isDeviceParticipant(participant)
+                && participant.processActive === true
+                && participant.positionFixed !== true
+        ),
+        [participants]
+    );
+    const selectedDevice = positionableDevices.find((device) => device.id === selectedDeviceId);
     useEffect(() => {
         if (!selectableParticipants.some((p) => p.id === activeParticipantId)) {
             setActiveParticipantId(selectableParticipants[0]?.id || '');
         }
     }, [selectableParticipants, activeParticipantId]);
+    useEffect(() => {
+        if (!positionableDevices.some((device) => device.id === selectedDeviceId)) {
+            setSelectedDeviceId(positionableDevices[0]?.id || '');
+        }
+    }, [positionableDevices, selectedDeviceId]);
+    useEffect(() => {
+        setDevicePositionInput(selectedDevice?.currentPlaceId || '');
+    }, [selectedDeviceId, selectedDevice?.currentPlaceId]);
     const [environment, setEnvironment] = useState<EnvironmentData>({places: [], edges: []});
     const [positionInput, setPositionInput] = useState('');
     const [latitudeInput, setLatitudeInput] = useState('');
@@ -424,26 +443,24 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                     edges: edgesData && edgesData.length > 0 ? edgesData : prev.edges,
                 }));
 
-                if (participantsList && participantsList.length > 0) {
-                    const now = Date.now();
-                    const isRecentlyMoved = now - lastManualMoveTimeRef.current < 4000;
+                const now = Date.now();
+                const isRecentlyMoved = now - lastManualMoveTimeRef.current < 4000;
 
-                    setParticipants((prev) =>
-                        participantsList.map((serverP) => {
-                            const localP = prev.find((p) => p.id === serverP.id);
-                            const serverHasNull = !serverP.currentPlaceId || serverP.currentPlaceId === 'null';
-                            const localHasValue = !!localP?.currentPlaceId && localP.currentPlaceId !== 'null';
+                setParticipants((prev) =>
+                    participantsList.map((serverP) => {
+                        const localP = prev.find((p) => p.id === serverP.id);
+                        const serverHasNull = !serverP.currentPlaceId || serverP.currentPlaceId === 'null';
+                        const localHasValue = !!localP?.currentPlaceId && localP.currentPlaceId !== 'null';
 
-                            if ((isRecentlyMoved || serverHasNull) && localHasValue) {
-                                return {
-                                    ...serverP,
-                                    currentPlaceId: localP.currentPlaceId,
-                                };
-                            }
-                            return serverP;
-                        })
-                    );
-                }
+                        if ((isRecentlyMoved || serverHasNull) && localHasValue) {
+                            return {
+                                ...serverP,
+                                currentPlaceId: localP.currentPlaceId,
+                            };
+                        }
+                        return serverP;
+                    })
+                );
 
                 if (rawLpData && rawLpData.length > 0) {
                     const normalizedLp: Record<string, string[]> = {};
@@ -619,6 +636,38 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         } finally {
             setIsUpdatingPosition(false);
             setLoadingActions(false);
+        }
+    };
+
+    const moveSelectedDevice = async () => {
+        if (!selectedDevice) return;
+
+        const trimmed = devicePositionInput.trim().toLowerCase();
+        if (!trimmed) return;
+
+        const found = environment.places.find(
+            (place) => place.id.toLowerCase() === trimmed
+                || (place.name && place.name.toLowerCase().includes(trimmed))
+        );
+        if (!found) {
+            triggerAlert('Place Not Found', `No matching places found for "${devicePositionInput}".`);
+            setDevicePositionInput(selectedDevice.currentPlaceId || '');
+            return;
+        }
+
+        setIsUpdatingPosition(true);
+        try {
+            await updateParticipantPositionApi(selectedDevice.id, found.id);
+            setParticipants((previous) => previous.map((participant) =>
+                participant.id === selectedDevice.id
+                    ? {...participant, currentPlaceId: found.id}
+                    : participant
+            ));
+            setDevicePositionInput(found.id);
+        } catch {
+            triggerAlert('Synchronization Error', 'Unable to update device position on the server.');
+        } finally {
+            setIsUpdatingPosition(false);
         }
     };
 
@@ -820,6 +869,53 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                     </Text>
                 </TouchableOpacity>
                 {showDevices && <Text style={styles.deviceHint}>Purple badges group devices by place. Tap a badge for details.</Text>}
+                {showDevices && positionableDevices.length > 0 && (
+                    <View style={styles.manualCard}>
+                        <Text style={styles.manualTitle}>SET POSITION FOR A NON-FIXED DEVICE</Text>
+                        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                            {positionableDevices.map((device) => {
+                                const isSelected = device.id === selectedDeviceId;
+                                const deviceType = getDeviceType(device);
+                                return (
+                                    <TouchableOpacity
+                                        key={device.id}
+                                        style={[styles.participantTab, isSelected && styles.activeTab]}
+                                        onPress={() => setSelectedDeviceId(device.id)}
+                                    >
+                                        <Text style={[styles.tabText, isSelected && styles.activeTabText]}>
+                                            {deviceType === 'sensor' ? 'Sensor' : 'Actuator'}: {device.rawName || device.name}
+                                        </Text>
+                                        <Text style={styles.tabSubText}>
+                                            {device.currentPlaceId && device.currentPlaceId !== 'null'
+                                                ? device.currentPlaceId
+                                                : 'Not assigned'}
+                                        </Text>
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </ScrollView>
+                        <View style={[styles.manualRow, {marginTop: 10}]}>
+                            <TextInput
+                                style={styles.manualInput}
+                                placeholder="Place ID or name"
+                                placeholderTextColor="#64748B"
+                                value={devicePositionInput === 'null' ? '' : devicePositionInput}
+                                onChangeText={setDevicePositionInput}
+                            />
+                            <TouchableOpacity
+                                style={[styles.manualButton, isUpdatingPosition && {opacity: 0.6}]}
+                                onPress={moveSelectedDevice}
+                                disabled={isUpdatingPosition || !selectedDevice}
+                            >
+                                {isUpdatingPosition ? (
+                                    <ActivityIndicator size="small" color="#0F172A"/>
+                                ) : (
+                                    <Text style={styles.manualButtonText}>SET DEVICE POSITION</Text>
+                                )}
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                )}
 
                 {environment.places.length === 0 && (
                     <View style={{padding: 20, alignItems: 'center', justifyContent: 'center'}}>

@@ -140,6 +140,8 @@ export async function refreshParticipantsApi(): Promise<Participant[]> {
             type: p.type,
             attributes: p.attributes || {},
             currentPlaceId: p.position || 'null',
+            processActive: p.processActive === true,
+            positionFixed: p.positionFixed === true,
         };
     });
 }

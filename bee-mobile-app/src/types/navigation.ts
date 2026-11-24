@@ -14,6 +14,8 @@ export interface Participant {
     type?: string;
     attributes: Record<string, any>;
     currentPlaceId: string;
+    processActive?: boolean;
+    positionFixed?: boolean;
 }
 
 export type RootStackParamList = {

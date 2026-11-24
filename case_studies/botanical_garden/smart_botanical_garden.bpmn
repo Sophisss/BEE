@@ -96,11 +96,6 @@ myPlace().visitor_count --</bpmn:text>
     <bpmn:textAnnotation id="TextAnnotation_16avb32">
       <bpmn:text>for all pp in (Moist Areas), then pp.is_accessible = true</bpmn:text>
     </bpmn:textAnnotation>
-    <bpmn:association id="Association_12gq766" associationDirection="None" sourceRef="Event_1kco7je" targetRef="TextAnnotation_180v2wf" />
-    <bpmn:association id="Association_1mehdio" associationDirection="None" sourceRef="Activity_0fwnbyw" targetRef="TextAnnotation_0zfulis" />
-    <bpmn:association id="Association_0h3sc23" associationDirection="None" sourceRef="Event_05kpnje" targetRef="TextAnnotation_1drziq0" />
-    <bpmn:association id="Association_1gqg4ai" associationDirection="None" sourceRef="Event_0x2g4ky" targetRef="TextAnnotation_07ngkld" />
-    <bpmn:association id="Association_10wzqjp" associationDirection="None" sourceRef="Event_1oah0vg" targetRef="TextAnnotation_1ob6dky" />
     <bpmn:textAnnotation id="TextAnnotation_0optu7x">
       <bpmn:text>Assignment:        myPlace().visitor_count ++</bpmn:text>
     </bpmn:textAnnotation>
@@ -108,74 +103,58 @@ myPlace().visitor_count --</bpmn:text>
       <bpmn:text>Assignment:
 myPlace().visitor_count ++</bpmn:text>
     </bpmn:textAnnotation>
-    <bpmn:association id="Association_14au812" associationDirection="None" sourceRef="TextAnnotation_1spi0z7" targetRef="Activity_0rgs1w9" />
     <bpmn:association id="Association_12qugzt" associationDirection="None" sourceRef="Flow_020efl0" targetRef="TextAnnotation_1mcjuid" />
-    <bpmn:association id="Association_00rt8ss" associationDirection="None" sourceRef="Activity_09u78il" targetRef="TextAnnotation_1p8qnht" />
-    <bpmn:association id="Association_0ipnjhu" associationDirection="None" sourceRef="Activity_1xcyhn8" targetRef="TextAnnotation_1bozkoc" />
-    <bpmn:association id="Association_14b0a0g" associationDirection="None" sourceRef="Activity_09suf3z" targetRef="TextAnnotation_1ohjqqx" />
-    <bpmn:association id="Association_0fhzyau" associationDirection="None" sourceRef="Activity_1ov0on1" targetRef="TextAnnotation_0geihr7" />
-    <bpmn:association id="Association_1b5pn8o" associationDirection="None" sourceRef="Activity_1l2ml7i" targetRef="TextAnnotation_03pj63j" />
-    <bpmn:association id="Association_1psnzif" associationDirection="None" sourceRef="Activity_0ugaerd" targetRef="TextAnnotation_1t1sppf" />
-    <bpmn:association id="Association_11woave" associationDirection="None" sourceRef="Activity_1a0f4ub" targetRef="TextAnnotation_1xf1fg8" />
-    <bpmn:association id="Association_1rbdaiq" associationDirection="None" sourceRef="Activity_0skrcr6" targetRef="TextAnnotation_1vl9ijw" />
-    <bpmn:association id="Association_08bg0z3" associationDirection="None" sourceRef="TextAnnotation_1ms37nt" targetRef="Activity_02q2zmr" />
-    <bpmn:association id="Association_1lyzigj" associationDirection="None" sourceRef="TextAnnotation_16avb32" targetRef="Activity_1jbycq1" />
-    <bpmn:association id="Association_1tml1zf" associationDirection="None" sourceRef="Activity_1q2yf3p" targetRef="TextAnnotation_0s09106" />
     <bpmn:textAnnotation id="TextAnnotation_1127w0e">
       <bpmn:text>Condition: Dry Areas.count &gt; 0</bpmn:text>
     </bpmn:textAnnotation>
-    <bpmn:association id="Association_01tzpno" associationDirection="None" sourceRef="Event_1s8gyo6" targetRef="TextAnnotation_1127w0e" />
     <bpmn:textAnnotation id="TextAnnotation_0qghpb3">
       <bpmn:text>Condition: Moist Areas.count &gt; 0</bpmn:text>
     </bpmn:textAnnotation>
+    <bpmn:association id="Association_1tml1zf" associationDirection="None" sourceRef="Activity_1q2yf3p" targetRef="TextAnnotation_0s09106" />
+    <bpmn:association id="Association_1rbdaiq" associationDirection="None" sourceRef="Activity_0skrcr6" targetRef="TextAnnotation_1vl9ijw" />
+    <bpmn:association id="Association_1lyzigj" associationDirection="None" sourceRef="TextAnnotation_16avb32" targetRef="Activity_1jbycq1" />
+    <bpmn:association id="Association_08bg0z3" associationDirection="None" sourceRef="TextAnnotation_1ms37nt" targetRef="Activity_02q2zmr" />
     <bpmn:association id="Association_1uyaf1u" associationDirection="None" sourceRef="Event_0br1gx9" targetRef="TextAnnotation_0qghpb3" />
+    <bpmn:association id="Association_1psnzif" associationDirection="None" sourceRef="Activity_0ugaerd" targetRef="TextAnnotation_1t1sppf" />
+    <bpmn:association id="Association_1b5pn8o" associationDirection="None" sourceRef="Activity_1l2ml7i" targetRef="TextAnnotation_03pj63j" />
+    <bpmn:association id="Association_11woave" associationDirection="None" sourceRef="Activity_1a0f4ub" targetRef="TextAnnotation_1xf1fg8" />
+    <bpmn:association id="Association_14au812" associationDirection="None" sourceRef="TextAnnotation_1spi0z7" targetRef="Activity_0rgs1w9" />
+    <bpmn:association id="Association_1mehdio" associationDirection="None" sourceRef="Activity_0fwnbyw" targetRef="TextAnnotation_0zfulis" />
+    <bpmn:association id="Association_0fhzyau" associationDirection="None" sourceRef="Activity_1ov0on1" targetRef="TextAnnotation_0geihr7" />
+    <bpmn:association id="Association_14b0a0g" associationDirection="None" sourceRef="Activity_09suf3z" targetRef="TextAnnotation_1ohjqqx" />
+    <bpmn:association id="Association_0h3sc23" associationDirection="None" sourceRef="Event_05kpnje" targetRef="TextAnnotation_1drziq0" />
+    <bpmn:association id="Association_10wzqjp" associationDirection="None" sourceRef="Event_1oah0vg" targetRef="TextAnnotation_1ob6dky" />
+    <bpmn:association id="Association_0ipnjhu" associationDirection="None" sourceRef="Activity_1xcyhn8" targetRef="TextAnnotation_1bozkoc" />
+    <bpmn:association id="Association_00rt8ss" associationDirection="None" sourceRef="Activity_09u78il" targetRef="TextAnnotation_1p8qnht" />
+    <bpmn:association id="Association_1gqg4ai" associationDirection="None" sourceRef="Event_0x2g4ky" targetRef="TextAnnotation_07ngkld" />
+    <bpmn:association id="Association_12gq766" associationDirection="None" sourceRef="Event_1kco7je" targetRef="TextAnnotation_180v2wf" />
+    <bpmn:association id="Association_01tzpno" associationDirection="None" sourceRef="Event_1s8gyo6" targetRef="TextAnnotation_1127w0e" />
   </bpmn:collaboration>
   <bpmn:process id="Soil_Moisture_Sensor" isExecutable="true" camunda:historyTimeToLive="0">
-    <bpmn:startEvent id="Event_0gqflli" name="Switch on">
-      <bpmn:outgoing>Flow_0rvtzbo</bpmn:outgoing>
-    </bpmn:startEvent>
-    <bpmn:exclusiveGateway id="Gateway_1wnn7qq">
-      <bpmn:incoming>Flow_0rvtzbo</bpmn:incoming>
-      <bpmn:incoming>Flow_0c0lq38</bpmn:incoming>
-      <bpmn:outgoing>Flow_1faav0w</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:eventBasedGateway id="Gateway_151tsap">
-      <bpmn:incoming>Flow_1faav0w</bpmn:incoming>
-      <bpmn:outgoing>Flow_0lxiew9</bpmn:outgoing>
-      <bpmn:outgoing>Flow_0rtjz7w</bpmn:outgoing>
-    </bpmn:eventBasedGateway>
-    <bpmn:intermediateCatchEvent id="Event_1kco7je" name="Low Moisture Detected">
-      <bpmn:incoming>Flow_0lxiew9</bpmn:incoming>
-      <bpmn:outgoing>Flow_1y0u8z3</bpmn:outgoing>
-      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_1ylz65z">
-        <bpmn:condition xsi:type="bpmn:tFormalExpression">myPlace().soil_moisture &lt;= myPlace().min_moisture</bpmn:condition>
-      </bpmn:conditionalEventDefinition>
-    </bpmn:intermediateCatchEvent>
-    <bpmn:intermediateCatchEvent id="Event_0x2g4ky" name="Target Moisture Level Reached">
-      <bpmn:incoming>Flow_0rtjz7w</bpmn:incoming>
-      <bpmn:outgoing>Flow_0hmgney</bpmn:outgoing>
-      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_13axeb8">
-        <bpmn:condition xsi:type="bpmn:tFormalExpression">myPlace().soil_moisture &gt;= myPlace().target_moisture</bpmn:condition>
-      </bpmn:conditionalEventDefinition>
-    </bpmn:intermediateCatchEvent>
-    <bpmn:sequenceFlow id="Flow_0rvtzbo" sourceRef="Event_0gqflli" targetRef="Gateway_1wnn7qq" />
-    <bpmn:sequenceFlow id="Flow_0c0lq38" sourceRef="Gateway_1ele5eu" targetRef="Gateway_1wnn7qq" />
-    <bpmn:sequenceFlow id="Flow_1faav0w" sourceRef="Gateway_1wnn7qq" targetRef="Gateway_151tsap" />
-    <bpmn:sequenceFlow id="Flow_0lxiew9" sourceRef="Gateway_151tsap" targetRef="Event_1kco7je" />
-    <bpmn:sequenceFlow id="Flow_0rtjz7w" sourceRef="Gateway_151tsap" targetRef="Event_0x2g4ky" />
-    <bpmn:sequenceFlow id="Flow_1y0u8z3" sourceRef="Event_1kco7je" targetRef="Activity_09u78il" />
-    <bpmn:sequenceFlow id="Flow_0hmgney" sourceRef="Event_0x2g4ky" targetRef="Activity_1xcyhn8" />
-    <bpmn:sequenceFlow id="Flow_11ojcef" sourceRef="Activity_09u78il" targetRef="Gateway_1dob2nz" />
+    <bpmn:extensionElements>
+      <camunda:properties>
+        <camunda:property name="type" value="sensor" />
+      </camunda:properties>
+    </bpmn:extensionElements>
     <bpmn:sequenceFlow id="Flow_1oi9swg" sourceRef="Gateway_1dob2nz" targetRef="Gateway_1ele5eu" />
     <bpmn:sequenceFlow id="Flow_1nvn7l5" sourceRef="Activity_1xcyhn8" targetRef="Gateway_1dob2nz" />
-    <bpmn:task id="Activity_09u78il" name="Set soil status to dry">
-      <bpmn:extensionElements>
-        <space:type>environmental</space:type>
-        <space:action>myPlace().soil_status = 'dry'</space:action>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_1y0u8z3</bpmn:incoming>
-      <bpmn:outgoing>Flow_11ojcef</bpmn:outgoing>
-    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_11ojcef" sourceRef="Activity_09u78il" targetRef="Gateway_1dob2nz" />
+    <bpmn:sequenceFlow id="Flow_0hmgney" sourceRef="Event_0x2g4ky" targetRef="Activity_1xcyhn8" />
+    <bpmn:sequenceFlow id="Flow_1y0u8z3" sourceRef="Event_1kco7je" targetRef="Activity_09u78il" />
+    <bpmn:sequenceFlow id="Flow_0rtjz7w" sourceRef="Gateway_151tsap" targetRef="Event_0x2g4ky" />
+    <bpmn:sequenceFlow id="Flow_0lxiew9" sourceRef="Gateway_151tsap" targetRef="Event_1kco7je" />
+    <bpmn:sequenceFlow id="Flow_1faav0w" sourceRef="Gateway_1wnn7qq" targetRef="Gateway_151tsap" />
+    <bpmn:sequenceFlow id="Flow_0c0lq38" sourceRef="Gateway_1ele5eu" targetRef="Gateway_1wnn7qq" />
+    <bpmn:sequenceFlow id="Flow_0rvtzbo" sourceRef="Event_0gqflli" targetRef="Gateway_1wnn7qq" />
+    <bpmn:exclusiveGateway id="Gateway_1ele5eu">
+      <bpmn:incoming>Flow_1oi9swg</bpmn:incoming>
+      <bpmn:outgoing>Flow_0c0lq38</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_1dob2nz">
+      <bpmn:incoming>Flow_11ojcef</bpmn:incoming>
+      <bpmn:incoming>Flow_1nvn7l5</bpmn:incoming>
+      <bpmn:outgoing>Flow_1oi9swg</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
     <bpmn:task id="Activity_1xcyhn8" name="Set soil status to moist">
       <bpmn:extensionElements>
         <space:type>environmental</space:type>
@@ -184,62 +163,67 @@ myPlace().visitor_count ++</bpmn:text>
       <bpmn:incoming>Flow_0hmgney</bpmn:incoming>
       <bpmn:outgoing>Flow_1nvn7l5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="Gateway_1dob2nz">
-      <bpmn:incoming>Flow_11ojcef</bpmn:incoming>
-      <bpmn:incoming>Flow_1nvn7l5</bpmn:incoming>
-      <bpmn:outgoing>Flow_1oi9swg</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="Gateway_1ele5eu">
-      <bpmn:incoming>Flow_1oi9swg</bpmn:incoming>
-      <bpmn:outgoing>Flow_0c0lq38</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-  </bpmn:process>
-  <bpmn:process id="Sprinkler" isExecutable="true" camunda:historyTimeToLive="0">
-    <bpmn:startEvent id="Event_1kclc6j" name="Switch on">
-      <bpmn:outgoing>Flow_09ofc89</bpmn:outgoing>
-    </bpmn:startEvent>
-    <bpmn:exclusiveGateway id="Gateway_0t8qjn4">
-      <bpmn:incoming>Flow_09ofc89</bpmn:incoming>
-      <bpmn:incoming>Flow_1er2n0v</bpmn:incoming>
-      <bpmn:outgoing>Flow_0bstzgc</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:eventBasedGateway id="Gateway_04w36cl">
-      <bpmn:incoming>Flow_0bstzgc</bpmn:incoming>
-      <bpmn:outgoing>Flow_1x5sk2t</bpmn:outgoing>
-      <bpmn:outgoing>Flow_00uc9yp</bpmn:outgoing>
-    </bpmn:eventBasedGateway>
-    <bpmn:intermediateCatchEvent id="Event_1oah0vg" name="Stop or Wait Request Detected">
-      <bpmn:incoming>Flow_00uc9yp</bpmn:incoming>
-      <bpmn:outgoing>Flow_0avu76p</bpmn:outgoing>
-      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_1fj03k4">
-        <bpmn:condition xsi:type="bpmn:tFormalExpression">myPlace().irrigation_status == "waiting" || myPlace().irrigation_status == "irrigated"</bpmn:condition>
-      </bpmn:conditionalEventDefinition>
-    </bpmn:intermediateCatchEvent>
-    <bpmn:intermediateCatchEvent id="Event_05kpnje" name="Irrigating Area Detected">
-      <bpmn:incoming>Flow_1x5sk2t</bpmn:incoming>
-      <bpmn:outgoing>Flow_0it3wde</bpmn:outgoing>
-      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_134gqiz">
-        <bpmn:condition xsi:type="bpmn:tFormalExpression">myPlace().irrigation_status == "irrigating"</bpmn:condition>
-      </bpmn:conditionalEventDefinition>
-    </bpmn:intermediateCatchEvent>
-    <bpmn:sequenceFlow id="Flow_09ofc89" sourceRef="Event_1kclc6j" targetRef="Gateway_0t8qjn4" />
-    <bpmn:sequenceFlow id="Flow_1er2n0v" sourceRef="Gateway_1aj4csn" targetRef="Gateway_0t8qjn4" />
-    <bpmn:sequenceFlow id="Flow_0bstzgc" sourceRef="Gateway_0t8qjn4" targetRef="Gateway_04w36cl" />
-    <bpmn:sequenceFlow id="Flow_1x5sk2t" sourceRef="Gateway_04w36cl" targetRef="Event_05kpnje" />
-    <bpmn:sequenceFlow id="Flow_00uc9yp" sourceRef="Gateway_04w36cl" targetRef="Event_1oah0vg" />
-    <bpmn:sequenceFlow id="Flow_0avu76p" sourceRef="Event_1oah0vg" targetRef="Activity_1ov0on1" />
-    <bpmn:sequenceFlow id="Flow_1sxyjes" sourceRef="Activity_1ov0on1" targetRef="Gateway_10wa3bd" />
-    <bpmn:sequenceFlow id="Flow_0z1hzf4" sourceRef="Activity_09suf3z" targetRef="Gateway_10wa3bd" />
-    <bpmn:sequenceFlow id="Flow_05gopr7" sourceRef="Gateway_10wa3bd" targetRef="Gateway_1aj4csn" />
-    <bpmn:sequenceFlow id="Flow_0it3wde" sourceRef="Event_05kpnje" targetRef="Activity_09suf3z" />
-    <bpmn:task id="Activity_09suf3z" name="Turn on sprinkler">
+    <bpmn:task id="Activity_09u78il" name="Set soil status to dry">
       <bpmn:extensionElements>
         <space:type>environmental</space:type>
-        <space:action>myPlace().sprinkler_status = 'on'</space:action>
+        <space:action>myPlace().soil_status = 'dry'</space:action>
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_0it3wde</bpmn:incoming>
-      <bpmn:outgoing>Flow_0z1hzf4</bpmn:outgoing>
+      <bpmn:incoming>Flow_1y0u8z3</bpmn:incoming>
+      <bpmn:outgoing>Flow_11ojcef</bpmn:outgoing>
     </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Event_0x2g4ky" name="Target Moisture Level Reached">
+      <bpmn:incoming>Flow_0rtjz7w</bpmn:incoming>
+      <bpmn:outgoing>Flow_0hmgney</bpmn:outgoing>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_13axeb8">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">myPlace().soil_moisture &gt;= myPlace().target_moisture</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Event_1kco7je" name="Low Moisture Detected">
+      <bpmn:incoming>Flow_0lxiew9</bpmn:incoming>
+      <bpmn:outgoing>Flow_1y0u8z3</bpmn:outgoing>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_1ylz65z">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">myPlace().soil_moisture &lt;= myPlace().min_moisture</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:eventBasedGateway id="Gateway_151tsap">
+      <bpmn:incoming>Flow_1faav0w</bpmn:incoming>
+      <bpmn:outgoing>Flow_0lxiew9</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0rtjz7w</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:exclusiveGateway id="Gateway_1wnn7qq">
+      <bpmn:incoming>Flow_0rvtzbo</bpmn:incoming>
+      <bpmn:incoming>Flow_0c0lq38</bpmn:incoming>
+      <bpmn:outgoing>Flow_1faav0w</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:startEvent id="Event_0gqflli" name="Switch on">
+      <bpmn:outgoing>Flow_0rvtzbo</bpmn:outgoing>
+    </bpmn:startEvent>
+  </bpmn:process>
+  <bpmn:process id="Sprinkler" isExecutable="true" camunda:historyTimeToLive="0">
+    <bpmn:extensionElements>
+      <camunda:properties>
+        <camunda:property name="type" value="actuator" />
+      </camunda:properties>
+    </bpmn:extensionElements>
+    <bpmn:sequenceFlow id="Flow_05gopr7" sourceRef="Gateway_10wa3bd" targetRef="Gateway_1aj4csn" />
+    <bpmn:sequenceFlow id="Flow_1sxyjes" sourceRef="Activity_1ov0on1" targetRef="Gateway_10wa3bd" />
+    <bpmn:sequenceFlow id="Flow_0z1hzf4" sourceRef="Activity_09suf3z" targetRef="Gateway_10wa3bd" />
+    <bpmn:sequenceFlow id="Flow_0it3wde" sourceRef="Event_05kpnje" targetRef="Activity_09suf3z" />
+    <bpmn:sequenceFlow id="Flow_0avu76p" sourceRef="Event_1oah0vg" targetRef="Activity_1ov0on1" />
+    <bpmn:sequenceFlow id="Flow_00uc9yp" sourceRef="Gateway_04w36cl" targetRef="Event_1oah0vg" />
+    <bpmn:sequenceFlow id="Flow_1x5sk2t" sourceRef="Gateway_04w36cl" targetRef="Event_05kpnje" />
+    <bpmn:sequenceFlow id="Flow_0bstzgc" sourceRef="Gateway_0t8qjn4" targetRef="Gateway_04w36cl" />
+    <bpmn:sequenceFlow id="Flow_1er2n0v" sourceRef="Gateway_1aj4csn" targetRef="Gateway_0t8qjn4" />
+    <bpmn:sequenceFlow id="Flow_09ofc89" sourceRef="Event_1kclc6j" targetRef="Gateway_0t8qjn4" />
+    <bpmn:exclusiveGateway id="Gateway_1aj4csn">
+      <bpmn:incoming>Flow_05gopr7</bpmn:incoming>
+      <bpmn:outgoing>Flow_1er2n0v</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_10wa3bd">
+      <bpmn:incoming>Flow_0z1hzf4</bpmn:incoming>
+      <bpmn:incoming>Flow_1sxyjes</bpmn:incoming>
+      <bpmn:outgoing>Flow_05gopr7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
     <bpmn:task id="Activity_1ov0on1" name="Turn off sprinkler">
       <bpmn:extensionElements>
         <space:type>environmental</space:type>
@@ -248,20 +232,133 @@ myPlace().visitor_count ++</bpmn:text>
       <bpmn:incoming>Flow_0avu76p</bpmn:incoming>
       <bpmn:outgoing>Flow_1sxyjes</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="Gateway_10wa3bd">
-      <bpmn:incoming>Flow_0z1hzf4</bpmn:incoming>
-      <bpmn:incoming>Flow_1sxyjes</bpmn:incoming>
-      <bpmn:outgoing>Flow_05gopr7</bpmn:outgoing>
+    <bpmn:task id="Activity_09suf3z" name="Turn on sprinkler">
+      <bpmn:extensionElements>
+        <space:type>environmental</space:type>
+        <space:action>myPlace().sprinkler_status = 'on'</space:action>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0it3wde</bpmn:incoming>
+      <bpmn:outgoing>Flow_0z1hzf4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Event_05kpnje" name="Irrigating Area Detected">
+      <bpmn:incoming>Flow_1x5sk2t</bpmn:incoming>
+      <bpmn:outgoing>Flow_0it3wde</bpmn:outgoing>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_134gqiz">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">myPlace().irrigation_status == "irrigating"</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Event_1oah0vg" name="Stop or Wait Request Detected">
+      <bpmn:incoming>Flow_00uc9yp</bpmn:incoming>
+      <bpmn:outgoing>Flow_0avu76p</bpmn:outgoing>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_1fj03k4">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">myPlace().irrigation_status == "waiting" || myPlace().irrigation_status == "irrigated"</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:eventBasedGateway id="Gateway_04w36cl">
+      <bpmn:incoming>Flow_0bstzgc</bpmn:incoming>
+      <bpmn:outgoing>Flow_1x5sk2t</bpmn:outgoing>
+      <bpmn:outgoing>Flow_00uc9yp</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:exclusiveGateway id="Gateway_0t8qjn4">
+      <bpmn:incoming>Flow_09ofc89</bpmn:incoming>
+      <bpmn:incoming>Flow_1er2n0v</bpmn:incoming>
+      <bpmn:outgoing>Flow_0bstzgc</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="Gateway_1aj4csn">
-      <bpmn:incoming>Flow_05gopr7</bpmn:incoming>
-      <bpmn:outgoing>Flow_1er2n0v</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
+    <bpmn:startEvent id="Event_1kclc6j" name="Switch on">
+      <bpmn:outgoing>Flow_09ofc89</bpmn:outgoing>
+    </bpmn:startEvent>
   </bpmn:process>
   <bpmn:process id="Garden_Guide" isExecutable="true" camunda:historyTimeToLive="0">
-    <bpmn:startEvent id="Event_0ag7ohs" name="Tour session started">
-      <bpmn:outgoing>Flow_1lssswl</bpmn:outgoing>
-    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_09g7vye" sourceRef="Event_1pobkx5" targetRef="Activity_1a0f4ub" />
+    <bpmn:sequenceFlow id="Flow_0z1vkkt" sourceRef="Activity_1a0f4ub" targetRef="Gateway_0v3tijr" />
+    <bpmn:sequenceFlow id="Flow_1stfuvp" name="no" sourceRef="Gateway_0v3tijr" targetRef="Activity_0xw8f1a">
+      <bpmn:extensionElements>
+        <space:guard>Guided_Visit_settings.targetPlaceIds.size() == 0</space:guard>
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${true == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_02hodwn" sourceRef="Activity_0xw8f1a" targetRef="Event_15twp20" />
+    <bpmn:sequenceFlow id="Flow_1jp5gvm" sourceRef="Activity_0rgs1w9" targetRef="Event_1pobkx5" />
+    <bpmn:sequenceFlow id="Flow_034wn7s" sourceRef="Activity_0fwnbyw" targetRef="Activity_0rgs1w9" />
+    <bpmn:sequenceFlow id="Flow_00rwg63" sourceRef="Gateway_1tftdb8" targetRef="Activity_0fwnbyw" />
+    <bpmn:sequenceFlow id="Flow_0i5407s" name="yes" sourceRef="Gateway_0v3tijr" targetRef="Gateway_1tftdb8">
+      <bpmn:extensionElements>
+        <space:guard>Guided_Visit_settings.targetPlaceIds.size() &gt; 0</space:guard>
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${true == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1ygdfgd" sourceRef="Activity_03ntpcw" targetRef="Gateway_1tftdb8" />
+    <bpmn:sequenceFlow id="Flow_14iu3o4" sourceRef="Event_0ca559t" targetRef="Activity_03ntpcw" />
+    <bpmn:sequenceFlow id="Flow_1lssswl" sourceRef="Event_0ag7ohs" targetRef="Event_0ca559t" />
+    <bpmn:intermediateCatchEvent id="Event_1pobkx5">
+      <bpmn:incoming>Flow_1jp5gvm</bpmn:incoming>
+      <bpmn:outgoing>Flow_09g7vye</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_1xdnglt">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10S</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Activity_1a0f4ub" name="Terminate area visit">
+      <bpmn:extensionElements>
+        <space:type>environmental</space:type>
+        <space:action>myPlace().visitor_count--</space:action>
+        <space:timer>15</space:timer>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_09g7vye</bpmn:incoming>
+      <bpmn:outgoing>Flow_0z1vkkt</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_0n1a4s8">
+        <bpmn:targetRef>DataObjectReference_10zxrpm</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_0v3tijr" name="Are there other plants?">
+      <bpmn:incoming>Flow_0z1vkkt</bpmn:incoming>
+      <bpmn:outgoing>Flow_1stfuvp</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0i5407s</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Activity_0xw8f1a" name="Release visitor">
+      <bpmn:extensionElements>
+        <space:type>unbinding</space:type>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1stfuvp</bpmn:incoming>
+      <bpmn:outgoing>Flow_02hodwn</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Event_15twp20" name="Guide available for next tour">
+      <bpmn:incoming>Flow_02hodwn</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataObjectReference id="DataObjectReference_10zxrpm" name="Guided_Visit_settings" dataObjectRef="DataObject_1yp1rak" />
+    <bpmn:dataObject id="DataObject_1yp1rak" />
+    <bpmn:task id="Activity_0rgs1w9" name="Explain plants">
+      <bpmn:extensionElements>
+        <space:type>environmental</space:type>
+        <space:action>myPlace().visitor_count ++</space:action>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_034wn7s</bpmn:incoming>
+      <bpmn:outgoing>Flow_1jp5gvm</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_0fwnbyw" name="Move to botanical area">
+      <bpmn:extensionElements>
+        <space:type>movement</space:type>
+        <space:destination>${Guided_Visit_settings.targetPlaceIds[0]}</space:destination>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_00rwg63</bpmn:incoming>
+      <bpmn:outgoing>Flow_034wn7s</bpmn:outgoing>
+      <bpmn:property id="Property_11oxfnp" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_04zrvuj">
+        <bpmn:sourceRef>DataObjectReference_10zxrpm</bpmn:sourceRef>
+        <bpmn:targetRef>Property_11oxfnp</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_1tftdb8">
+      <bpmn:incoming>Flow_1ygdfgd</bpmn:incoming>
+      <bpmn:incoming>Flow_0i5407s</bpmn:incoming>
+      <bpmn:outgoing>Flow_00rwg63</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Activity_03ntpcw" name="Pick up visitor">
+      <bpmn:extensionElements>
+        <space:type>binding</space:type>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_14iu3o4</bpmn:incoming>
+      <bpmn:outgoing>Flow_1ygdfgd</bpmn:outgoing>
+    </bpmn:task>
     <bpmn:intermediateCatchEvent id="Event_0ca559t" name="Receive visitor preferences">
       <bpmn:extensionElements>
         <camunda:executionListener delegateExpression="${catchMessageDelegate}" event="end">
@@ -280,96 +377,9 @@ myPlace().visitor_count ++</bpmn:text>
       </bpmn:dataOutputAssociation>
       <bpmn:messageEventDefinition id="MessageEventDefinition_1rrlqo3" messageRef="Message_1jl01ju" />
     </bpmn:intermediateCatchEvent>
-    <bpmn:task id="Activity_03ntpcw" name="Pick up visitor">
-      <bpmn:extensionElements>
-        <space:type>binding</space:type>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_14iu3o4</bpmn:incoming>
-      <bpmn:outgoing>Flow_1ygdfgd</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:exclusiveGateway id="Gateway_1tftdb8">
-      <bpmn:incoming>Flow_1ygdfgd</bpmn:incoming>
-      <bpmn:incoming>Flow_0i5407s</bpmn:incoming>
-      <bpmn:outgoing>Flow_00rwg63</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:task id="Activity_0fwnbyw" name="Move to botanical area">
-      <bpmn:extensionElements>
-        <space:type>movement</space:type>
-        <space:destination>${Guided_Visit_settings.targetPlaceIds[0]}</space:destination>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_00rwg63</bpmn:incoming>
-      <bpmn:outgoing>Flow_034wn7s</bpmn:outgoing>
-      <bpmn:property id="Property_11oxfnp" name="__targetRef_placeholder" />
-      <bpmn:dataInputAssociation id="DataInputAssociation_04zrvuj">
-        <bpmn:sourceRef>DataObjectReference_10zxrpm</bpmn:sourceRef>
-        <bpmn:targetRef>Property_11oxfnp</bpmn:targetRef>
-      </bpmn:dataInputAssociation>
-    </bpmn:task>
-    <bpmn:task id="Activity_0rgs1w9" name="Explain plants">
-      <bpmn:extensionElements>
-        <space:type>environmental</space:type>
-        <space:action>myPlace().visitor_count ++</space:action>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_034wn7s</bpmn:incoming>
-      <bpmn:outgoing>Flow_1jp5gvm</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:dataObjectReference id="DataObjectReference_10zxrpm" name="Guided_Visit_settings" dataObjectRef="DataObject_1yp1rak" />
-    <bpmn:dataObject id="DataObject_1yp1rak" />
-    <bpmn:sequenceFlow id="Flow_1lssswl" sourceRef="Event_0ag7ohs" targetRef="Event_0ca559t" />
-    <bpmn:sequenceFlow id="Flow_14iu3o4" sourceRef="Event_0ca559t" targetRef="Activity_03ntpcw" />
-    <bpmn:sequenceFlow id="Flow_1ygdfgd" sourceRef="Activity_03ntpcw" targetRef="Gateway_1tftdb8" />
-    <bpmn:sequenceFlow id="Flow_0i5407s" name="yes" sourceRef="Gateway_0v3tijr" targetRef="Gateway_1tftdb8">
-      <bpmn:extensionElements>
-        <space:guard>Guided_Visit_settings.targetPlaceIds.size() &gt; 0</space:guard>
-      </bpmn:extensionElements>
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${true == true}</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_00rwg63" sourceRef="Gateway_1tftdb8" targetRef="Activity_0fwnbyw" />
-    <bpmn:sequenceFlow id="Flow_034wn7s" sourceRef="Activity_0fwnbyw" targetRef="Activity_0rgs1w9" />
-    <bpmn:sequenceFlow id="Flow_0z1vkkt" sourceRef="Activity_1a0f4ub" targetRef="Gateway_0v3tijr" />
-    <bpmn:sequenceFlow id="Flow_1stfuvp" name="no" sourceRef="Gateway_0v3tijr" targetRef="Activity_0xw8f1a">
-      <bpmn:extensionElements>
-        <space:guard>Guided_Visit_settings.targetPlaceIds.size() == 0</space:guard>
-      </bpmn:extensionElements>
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${true == true}</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_02hodwn" sourceRef="Activity_0xw8f1a" targetRef="Event_15twp20" />
-    <bpmn:endEvent id="Event_15twp20" name="Guide available for next tour">
-      <bpmn:incoming>Flow_02hodwn</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:task id="Activity_0xw8f1a" name="Release visitor">
-      <bpmn:extensionElements>
-        <space:type>unbinding</space:type>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_1stfuvp</bpmn:incoming>
-      <bpmn:outgoing>Flow_02hodwn</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:exclusiveGateway id="Gateway_0v3tijr" name="Are there other plants?">
-      <bpmn:incoming>Flow_0z1vkkt</bpmn:incoming>
-      <bpmn:outgoing>Flow_1stfuvp</bpmn:outgoing>
-      <bpmn:outgoing>Flow_0i5407s</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:task id="Activity_1a0f4ub" name="Terminate area visit">
-      <bpmn:extensionElements>
-        <space:type>environmental</space:type>
-        <space:action>myPlace().visitor_count--</space:action>
-        <space:timer>15</space:timer>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_09g7vye</bpmn:incoming>
-      <bpmn:outgoing>Flow_0z1vkkt</bpmn:outgoing>
-      <bpmn:dataOutputAssociation id="DataOutputAssociation_0n1a4s8">
-        <bpmn:targetRef>DataObjectReference_10zxrpm</bpmn:targetRef>
-      </bpmn:dataOutputAssociation>
-    </bpmn:task>
-    <bpmn:sequenceFlow id="Flow_1jp5gvm" sourceRef="Activity_0rgs1w9" targetRef="Event_1pobkx5" />
-    <bpmn:sequenceFlow id="Flow_09g7vye" sourceRef="Event_1pobkx5" targetRef="Activity_1a0f4ub" />
-    <bpmn:intermediateCatchEvent id="Event_1pobkx5">
-      <bpmn:incoming>Flow_1jp5gvm</bpmn:incoming>
-      <bpmn:outgoing>Flow_09g7vye</bpmn:outgoing>
-      <bpmn:timerEventDefinition id="TimerEventDefinition_1xdnglt">
-        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10S</bpmn:timeDuration>
-      </bpmn:timerEventDefinition>
-    </bpmn:intermediateCatchEvent>
+    <bpmn:startEvent id="Event_0ag7ohs" name="Tour session started">
+      <bpmn:outgoing>Flow_1lssswl</bpmn:outgoing>
+    </bpmn:startEvent>
   </bpmn:process>
   <bpmn:process id="Visitor" isExecutable="true" camunda:historyTimeToLive="0">
     <bpmn:extensionElements>
@@ -382,54 +392,112 @@ myPlace().visitor_count ++</bpmn:text>
         <camunda:property name="language" value="it" />
       </camunda:properties>
     </bpmn:extensionElements>
-    <bpmn:startEvent id="Event_1gogyej" name="Visitor arrived">
-      <bpmn:outgoing>Flow_1399vqh</bpmn:outgoing>
-    </bpmn:startEvent>
-    <bpmn:exclusiveGateway id="Gateway_0k61345" name="visit mode chosen?" default="Flow_0rx6563">
-      <bpmn:incoming>Flow_0vkhyfl</bpmn:incoming>
-      <bpmn:outgoing>Flow_0rx6563</bpmn:outgoing>
-      <bpmn:outgoing>Flow_020efl0</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:dataObjectReference id="DataObjectReference_10as946" name="Visit_settings" dataObjectRef="DataObject_1onose8" />
-    <bpmn:dataObject id="DataObject_1onose8" />
-    <bpmn:dataObjectReference id="DataObjectReference_0pmfgv1" name="Visit_settings" dataObjectRef="DataObject_1mep7c2" />
-    <bpmn:dataObject id="DataObject_1mep7c2" />
-    <bpmn:sequenceFlow id="Flow_1399vqh" sourceRef="Event_1gogyej" targetRef="Activity_1oqxl0e" />
-    <bpmn:sequenceFlow id="Flow_0vkhyfl" sourceRef="Activity_1oqxl0e" targetRef="Gateway_0k61345" />
-    <bpmn:sequenceFlow id="Flow_0rx6563" name="autonomous visit" sourceRef="Gateway_0k61345" targetRef="Gateway_0kycblz">
-      <bpmn:extensionElements>
-        <space:guard>visitor.guided_visit == false</space:guard>
-      </bpmn:extensionElements>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_0retyzs" sourceRef="Gateway_0kycblz" targetRef="Activity_1l2ml7i" />
-    <bpmn:sequenceFlow id="Flow_033cwth" sourceRef="Activity_1l2ml7i" targetRef="Activity_1yp2tla" />
-    <bpmn:sequenceFlow id="Flow_0mazfej" name="yes" sourceRef="Gateway_1glwqhn" targetRef="Gateway_0kycblz">
-      <bpmn:extensionElements>
-        <space:guard>Visit_settings.targetPlaceIds.size() &gt;0</space:guard>
-      </bpmn:extensionElements>
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${true == true}</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_00muewi" sourceRef="Activity_0htl4rx" targetRef="Activity_0on9044" />
-    <bpmn:sequenceFlow id="Flow_0ii4cf7" sourceRef="Activity_0ugaerd" targetRef="Gateway_1glwqhn" />
+    <bpmn:sequenceFlow id="Flow_008rqoe" sourceRef="Activity_1yp2tla" targetRef="Event_0xerffk" />
+    <bpmn:sequenceFlow id="Flow_0yw96at" sourceRef="Gateway_13agga0" targetRef="Event_19m71od" />
     <bpmn:sequenceFlow id="Flow_1rmi17g" name="no" sourceRef="Gateway_1glwqhn" targetRef="Gateway_13agga0">
       <bpmn:extensionElements>
         <space:guard>Visit_settings.targetPlaceIds.size() == 0</space:guard>
       </bpmn:extensionElements>
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${true == true}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_0yw96at" sourceRef="Gateway_13agga0" targetRef="Event_19m71od" />
+    <bpmn:sequenceFlow id="Flow_0ii4cf7" sourceRef="Activity_0ugaerd" targetRef="Gateway_1glwqhn" />
+    <bpmn:sequenceFlow id="Flow_0bxlsng" sourceRef="Event_0xerffk" targetRef="Activity_0ugaerd" />
+    <bpmn:sequenceFlow id="Flow_033cwth" sourceRef="Activity_1l2ml7i" targetRef="Activity_1yp2tla" />
     <bpmn:sequenceFlow id="Flow_07jsb6t" sourceRef="Activity_0on9044" targetRef="Gateway_13agga0" />
-    <bpmn:userTask id="Activity_1oqxl0e" name="Configure visit settings">
+    <bpmn:sequenceFlow id="Flow_00muewi" sourceRef="Activity_0htl4rx" targetRef="Activity_0on9044" />
+    <bpmn:sequenceFlow id="Flow_0retyzs" sourceRef="Gateway_0kycblz" targetRef="Activity_1l2ml7i" />
+    <bpmn:sequenceFlow id="Flow_0mazfej" name="yes" sourceRef="Gateway_1glwqhn" targetRef="Gateway_0kycblz">
       <bpmn:extensionElements>
-        <zeebe:userTask />
+        <space:guard>Visit_settings.targetPlaceIds.size() &gt;0</space:guard>
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_1399vqh</bpmn:incoming>
-      <bpmn:outgoing>Flow_0vkhyfl</bpmn:outgoing>
-      <bpmn:dataOutputAssociation id="DataOutputAssociation_09x816z">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${true == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1r9fs8c" sourceRef="Event_0qs1i63" targetRef="Activity_0htl4rx" />
+    <bpmn:sequenceFlow id="Flow_020efl0" name="guided visit" sourceRef="Gateway_0k61345" targetRef="Event_0qs1i63">
+      <bpmn:extensionElements>
+        <space:guard>visitor.guided_visit == true</space:guard>
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${true == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0rx6563" name="autonomous visit" sourceRef="Gateway_0k61345" targetRef="Gateway_0kycblz">
+      <bpmn:extensionElements>
+        <space:guard>visitor.guided_visit == false</space:guard>
+      </bpmn:extensionElements>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0vkhyfl" sourceRef="Activity_1oqxl0e" targetRef="Gateway_0k61345" />
+    <bpmn:sequenceFlow id="Flow_1399vqh" sourceRef="Event_1gogyej" targetRef="Activity_1oqxl0e" />
+    <bpmn:intermediateCatchEvent id="Event_0xerffk">
+      <bpmn:incoming>Flow_008rqoe</bpmn:incoming>
+      <bpmn:outgoing>Flow_0bxlsng</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_0lmfqku">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10S</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Activity_1yp2tla" name="Observe plants">
+      <bpmn:extensionElements>
+        <space:type>environmental</space:type>
+        <space:action>myPlace().visitor_count ++</space:action>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_033cwth</bpmn:incoming>
+      <bpmn:outgoing>Flow_008rqoe</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Event_19m71od" name="Visit completed">
+      <bpmn:incoming>Flow_0yw96at</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gateway_13agga0" name="Are there other plants?">
+      <bpmn:incoming>Flow_1rmi17g</bpmn:incoming>
+      <bpmn:incoming>Flow_07jsb6t</bpmn:incoming>
+      <bpmn:outgoing>Flow_0yw96at</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_1glwqhn">
+      <bpmn:incoming>Flow_0ii4cf7</bpmn:incoming>
+      <bpmn:outgoing>Flow_1rmi17g</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0mazfej</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Activity_0ugaerd" name="Terminate area visit">
+      <bpmn:extensionElements>
+        <space:type>environmental</space:type>
+        <space:action>myPlace().visitor_count --</space:action>
+        <space:timer>15</space:timer>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0bxlsng</bpmn:incoming>
+      <bpmn:outgoing>Flow_0ii4cf7</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_1nfe3dv">
         <bpmn:targetRef>DataObjectReference_0pmfgv1</bpmn:targetRef>
       </bpmn:dataOutputAssociation>
-    </bpmn:userTask>
-    <bpmn:sequenceFlow id="Flow_008rqoe" sourceRef="Activity_1yp2tla" targetRef="Event_0xerffk" />
+    </bpmn:task>
+    <bpmn:task id="Activity_1l2ml7i" name="Move to botanical area">
+      <bpmn:extensionElements>
+        <space:type>movement</space:type>
+        <space:destination>${Visit_settings.targetPlaceIds[0]}</space:destination>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0retyzs</bpmn:incoming>
+      <bpmn:outgoing>Flow_033cwth</bpmn:outgoing>
+      <bpmn:property id="Property_10xl4y2" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_0ltw5wc">
+        <bpmn:sourceRef>DataObjectReference_0pmfgv1</bpmn:sourceRef>
+        <bpmn:targetRef>Property_10xl4y2</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Activity_0on9044" name="Finish visit">
+      <bpmn:extensionElements>
+        <space:type>unbinding</space:type>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_00muewi</bpmn:incoming>
+      <bpmn:outgoing>Flow_07jsb6t</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_0htl4rx" name="Meet guide">
+      <bpmn:extensionElements>
+        <space:type>binding</space:type>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1r9fs8c</bpmn:incoming>
+      <bpmn:outgoing>Flow_00muewi</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_0kycblz">
+      <bpmn:incoming>Flow_0rx6563</bpmn:incoming>
+      <bpmn:incoming>Flow_0mazfej</bpmn:incoming>
+      <bpmn:outgoing>Flow_0retyzs</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
     <bpmn:intermediateThrowEvent id="Event_0qs1i63" name="Communicate visit settings">
       <bpmn:extensionElements>
         <zeebe:taskDefinition type="" />
@@ -452,182 +520,43 @@ myPlace().visitor_count ++</bpmn:text>
         </bpmn:extensionElements>
       </bpmn:messageEventDefinition>
     </bpmn:intermediateThrowEvent>
-    <bpmn:sequenceFlow id="Flow_1r9fs8c" sourceRef="Event_0qs1i63" targetRef="Activity_0htl4rx" />
-    <bpmn:sequenceFlow id="Flow_020efl0" name="guided visit" sourceRef="Gateway_0k61345" targetRef="Event_0qs1i63">
+    <bpmn:userTask id="Activity_1oqxl0e" name="Configure visit settings">
       <bpmn:extensionElements>
-        <space:guard>visitor.guided_visit == true</space:guard>
+        <zeebe:userTask />
       </bpmn:extensionElements>
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${true == true}</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:exclusiveGateway id="Gateway_0kycblz">
-      <bpmn:incoming>Flow_0rx6563</bpmn:incoming>
-      <bpmn:incoming>Flow_0mazfej</bpmn:incoming>
-      <bpmn:outgoing>Flow_0retyzs</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:task id="Activity_0htl4rx" name="Meet guide">
-      <bpmn:extensionElements>
-        <space:type>binding</space:type>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_1r9fs8c</bpmn:incoming>
-      <bpmn:outgoing>Flow_00muewi</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:task id="Activity_0on9044" name="Finish visit">
-      <bpmn:extensionElements>
-        <space:type>unbinding</space:type>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_00muewi</bpmn:incoming>
-      <bpmn:outgoing>Flow_07jsb6t</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:task id="Activity_1l2ml7i" name="Move to botanical area">
-      <bpmn:extensionElements>
-        <space:type>movement</space:type>
-        <space:destination>${Visit_settings.targetPlaceIds[0]}</space:destination>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_0retyzs</bpmn:incoming>
-      <bpmn:outgoing>Flow_033cwth</bpmn:outgoing>
-      <bpmn:property id="Property_10xl4y2" name="__targetRef_placeholder" />
-      <bpmn:dataInputAssociation id="DataInputAssociation_0ltw5wc">
-        <bpmn:sourceRef>DataObjectReference_0pmfgv1</bpmn:sourceRef>
-        <bpmn:targetRef>Property_10xl4y2</bpmn:targetRef>
-      </bpmn:dataInputAssociation>
-    </bpmn:task>
-    <bpmn:task id="Activity_0ugaerd" name="Terminate area visit">
-      <bpmn:extensionElements>
-        <space:type>environmental</space:type>
-        <space:action>myPlace().visitor_count --</space:action>
-        <space:timer>15</space:timer>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_0bxlsng</bpmn:incoming>
-      <bpmn:outgoing>Flow_0ii4cf7</bpmn:outgoing>
-      <bpmn:dataOutputAssociation id="DataOutputAssociation_1nfe3dv">
+      <bpmn:incoming>Flow_1399vqh</bpmn:incoming>
+      <bpmn:outgoing>Flow_0vkhyfl</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_09x816z">
         <bpmn:targetRef>DataObjectReference_0pmfgv1</bpmn:targetRef>
       </bpmn:dataOutputAssociation>
-    </bpmn:task>
-    <bpmn:exclusiveGateway id="Gateway_1glwqhn">
-      <bpmn:incoming>Flow_0ii4cf7</bpmn:incoming>
-      <bpmn:outgoing>Flow_1rmi17g</bpmn:outgoing>
-      <bpmn:outgoing>Flow_0mazfej</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:dataObjectReference id="DataObjectReference_0pmfgv1" name="Visit_settings" dataObjectRef="DataObject_1mep7c2" />
+    <bpmn:dataObject id="DataObject_1mep7c2" />
+    <bpmn:dataObjectReference id="DataObjectReference_10as946" name="Visit_settings" dataObjectRef="DataObject_1onose8" />
+    <bpmn:dataObject id="DataObject_1onose8" />
+    <bpmn:exclusiveGateway id="Gateway_0k61345" name="visit mode chosen?" default="Flow_0rx6563">
+      <bpmn:incoming>Flow_0vkhyfl</bpmn:incoming>
+      <bpmn:outgoing>Flow_0rx6563</bpmn:outgoing>
+      <bpmn:outgoing>Flow_020efl0</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="Gateway_13agga0" name="Are there other plants?">
-      <bpmn:incoming>Flow_1rmi17g</bpmn:incoming>
-      <bpmn:incoming>Flow_07jsb6t</bpmn:incoming>
-      <bpmn:outgoing>Flow_0yw96at</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:endEvent id="Event_19m71od" name="Visit completed">
-      <bpmn:incoming>Flow_0yw96at</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:task id="Activity_1yp2tla" name="Observe plants">
-      <bpmn:extensionElements>
-        <space:type>environmental</space:type>
-        <space:action>myPlace().visitor_count ++</space:action>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_033cwth</bpmn:incoming>
-      <bpmn:outgoing>Flow_008rqoe</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:intermediateCatchEvent id="Event_0xerffk">
-      <bpmn:incoming>Flow_008rqoe</bpmn:incoming>
-      <bpmn:outgoing>Flow_0bxlsng</bpmn:outgoing>
-      <bpmn:timerEventDefinition id="TimerEventDefinition_0lmfqku">
-        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10S</bpmn:timeDuration>
-      </bpmn:timerEventDefinition>
-    </bpmn:intermediateCatchEvent>
-    <bpmn:sequenceFlow id="Flow_0bxlsng" sourceRef="Event_0xerffk" targetRef="Activity_0ugaerd" />
+    <bpmn:startEvent id="Event_1gogyej" name="Visitor arrived">
+      <bpmn:outgoing>Flow_1399vqh</bpmn:outgoing>
+    </bpmn:startEvent>
     <bpmn:association id="Association_0s4fmiy" associationDirection="None" sourceRef="TextAnnotation_0optu7x" targetRef="Activity_1yp2tla" />
   </bpmn:process>
   <bpmn:process id="Controller" isExecutable="true" camunda:historyTimeToLive="0">
-    <bpmn:sequenceFlow id="Flow_12rztko" sourceRef="Event_1c5hxmt" targetRef="Gateway_1e6tf49" />
-    <bpmn:sequenceFlow id="Flow_1bzvdqm" sourceRef="Gateway_1e6tf49" targetRef="Gateway_08tddgp" />
-    <bpmn:sequenceFlow id="Flow_1nqlxwn" sourceRef="Gateway_08tddgp" targetRef="Event_1s8gyo6" />
-    <bpmn:sequenceFlow id="Flow_0zz2wbi" sourceRef="Gateway_08tddgp" targetRef="Event_0br1gx9" />
-    <bpmn:sequenceFlow id="Flow_ControllerTimer" sourceRef="Gateway_08tddgp" targetRef="Event_1s67tcw" />
-    <bpmn:sequenceFlow id="Flow_1716gn7" sourceRef="Event_1s8gyo6" targetRef="Gateway_ControllerDryMerge" />
-    <bpmn:sequenceFlow id="Flow_TimerToDry" sourceRef="Event_1s67tcw" targetRef="Gateway_ControllerDryMerge" />
-    <bpmn:sequenceFlow id="Flow_ControllerBlock" sourceRef="Gateway_ControllerDryMerge" targetRef="Activity_0skrcr6" />
-    <bpmn:sequenceFlow id="Flow_1xqsxn3" sourceRef="Activity_0skrcr6" targetRef="Activity_1vpmgt4" />
-    <bpmn:sequenceFlow id="Flow_07e41s9" sourceRef="Activity_1vpmgt4" targetRef="Activity_1q2yf3p" />
     <bpmn:sequenceFlow id="Flow_1xi34wn" sourceRef="Activity_1q2yf3p" targetRef="Gateway_ControllerMoistMerge" />
-    <bpmn:sequenceFlow id="Flow_14zyhxr" sourceRef="Event_0br1gx9" targetRef="Activity_02q2zmr" />
-    <bpmn:sequenceFlow id="Flow_0bvxoxq" sourceRef="Activity_02q2zmr" targetRef="Activity_1jbycq1" />
-    <bpmn:sequenceFlow id="Flow_1isnqeo" sourceRef="Activity_1jbycq1" targetRef="Gateway_ControllerMoistMerge" />
+    <bpmn:sequenceFlow id="Flow_07e41s9" sourceRef="Activity_1vpmgt4" targetRef="Activity_1q2yf3p" />
+    <bpmn:sequenceFlow id="Flow_1xqsxn3" sourceRef="Activity_0skrcr6" targetRef="Activity_1vpmgt4" />
+    <bpmn:sequenceFlow id="Flow_1716gn7" sourceRef="Event_1s8gyo6" targetRef="Gateway_ControllerDryMerge" />
     <bpmn:sequenceFlow id="Flow_06opwd6" sourceRef="Gateway_ControllerMoistMerge" targetRef="Gateway_1e6tf49" />
-    <bpmn:intermediateCatchEvent id="Event_1s8gyo6" name="Dry areas detected">
-      <bpmn:incoming>Flow_1nqlxwn</bpmn:incoming>
-      <bpmn:outgoing>Flow_1716gn7</bpmn:outgoing>
-      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_17aroz9">
-        <bpmn:condition xsi:type="bpmn:tFormalExpression">Dry Areas.count &gt; 0</bpmn:condition>
-      </bpmn:conditionalEventDefinition>
-    </bpmn:intermediateCatchEvent>
-    <bpmn:intermediateCatchEvent id="Event_0br1gx9" name="Moist areas detected">
-      <bpmn:incoming>Flow_0zz2wbi</bpmn:incoming>
-      <bpmn:outgoing>Flow_14zyhxr</bpmn:outgoing>
-      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_1m4oewb">
-        <bpmn:condition xsi:type="bpmn:tFormalExpression">Moist Areas.count &gt; 0</bpmn:condition>
-      </bpmn:conditionalEventDefinition>
-    </bpmn:intermediateCatchEvent>
-    <bpmn:task id="Activity_02q2zmr" name="Terminate irrigation">
-      <bpmn:extensionElements>
-        <space:type>environmental</space:type>
-        <space:action>for all pp in (Moist Areas), then pp.irrigation_status = 'irrigated'</space:action>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_14zyhxr</bpmn:incoming>
-      <bpmn:outgoing>Flow_0bvxoxq</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:task id="Activity_1jbycq1" name="Open areas">
-      <bpmn:extensionElements>
-        <space:type>environmental</space:type>
-        <space:action>for all pp in (Moist Areas), then pp.is_accessible = true</space:action>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_0bvxoxq</bpmn:incoming>
-      <bpmn:outgoing>Flow_1isnqeo</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:eventBasedGateway id="Gateway_08tddgp">
-      <bpmn:incoming>Flow_1bzvdqm</bpmn:incoming>
-      <bpmn:outgoing>Flow_1nqlxwn</bpmn:outgoing>
-      <bpmn:outgoing>Flow_0zz2wbi</bpmn:outgoing>
-      <bpmn:outgoing>Flow_ControllerTimer</bpmn:outgoing>
-    </bpmn:eventBasedGateway>
-    <bpmn:exclusiveGateway id="Gateway_1e6tf49">
-      <bpmn:incoming>Flow_12rztko</bpmn:incoming>
-      <bpmn:incoming>Flow_06opwd6</bpmn:incoming>
-      <bpmn:outgoing>Flow_1bzvdqm</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:startEvent id="Event_1c5hxmt" name="Start">
-      <bpmn:extensionElements />
-      <bpmn:outgoing>Flow_12rztko</bpmn:outgoing>
-    </bpmn:startEvent>
-    <bpmn:intermediateCatchEvent id="Event_1s67tcw" name="Check again">
-      <bpmn:incoming>Flow_ControllerTimer</bpmn:incoming>
-      <bpmn:outgoing>Flow_TimerToDry</bpmn:outgoing>
-      <bpmn:timerEventDefinition id="TimerEventDefinition_0b7rvs0">
-        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT2S</bpmn:timeDuration>
-      </bpmn:timerEventDefinition>
-    </bpmn:intermediateCatchEvent>
-    <bpmn:exclusiveGateway id="Gateway_ControllerDryMerge">
-      <bpmn:incoming>Flow_1716gn7</bpmn:incoming>
-      <bpmn:incoming>Flow_TimerToDry</bpmn:incoming>
-      <bpmn:outgoing>Flow_ControllerBlock</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:task id="Activity_0skrcr6" name="Block areas">
-      <bpmn:extensionElements>
-        <space:type>environmental</space:type>
-        <space:action>for all pp in (Dry Areas), then pp.is_accessible = false</space:action>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_ControllerBlock</bpmn:incoming>
-      <bpmn:outgoing>Flow_1xqsxn3</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:task id="Activity_1q2yf3p" name="Irrigate empty areas">
-      <bpmn:extensionElements>
-        <space:type>environmental</space:type>
-        <space:action>for all pp in (Empty Dry Areas), then pp.irrigation_status = 'irrigating'</space:action>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_07e41s9</bpmn:incoming>
-      <bpmn:outgoing>Flow_1xi34wn</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:exclusiveGateway id="Gateway_ControllerMoistMerge">
-      <bpmn:incoming>Flow_1xi34wn</bpmn:incoming>
-      <bpmn:incoming>Flow_1isnqeo</bpmn:incoming>
-      <bpmn:outgoing>Flow_06opwd6</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_12rztko" sourceRef="Event_1c5hxmt" targetRef="Gateway_1e6tf49" />
+    <bpmn:sequenceFlow id="Flow_1nqlxwn" sourceRef="Gateway_08tddgp" targetRef="Event_1s8gyo6" />
+    <bpmn:sequenceFlow id="Flow_1bzvdqm" sourceRef="Gateway_1e6tf49" targetRef="Gateway_08tddgp" />
+    <bpmn:sequenceFlow id="Flow_1isnqeo" sourceRef="Activity_1jbycq1" targetRef="Gateway_ControllerMoistMerge" />
+    <bpmn:sequenceFlow id="Flow_0bvxoxq" sourceRef="Activity_02q2zmr" targetRef="Activity_1jbycq1" />
+    <bpmn:sequenceFlow id="Flow_14zyhxr" sourceRef="Event_0br1gx9" targetRef="Activity_02q2zmr" />
+    <bpmn:sequenceFlow id="Flow_0zz2wbi" sourceRef="Gateway_08tddgp" targetRef="Event_0br1gx9" />
     <bpmn:task id="Activity_1vpmgt4" name="Wait in occupied areas">
       <bpmn:extensionElements>
         <space:type>environmental</space:type>
@@ -636,6 +565,87 @@ myPlace().visitor_count ++</bpmn:text>
       <bpmn:incoming>Flow_1xqsxn3</bpmn:incoming>
       <bpmn:outgoing>Flow_07e41s9</bpmn:outgoing>
     </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_ControllerMoistMerge">
+      <bpmn:incoming>Flow_1xi34wn</bpmn:incoming>
+      <bpmn:incoming>Flow_1isnqeo</bpmn:incoming>
+      <bpmn:outgoing>Flow_06opwd6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Activity_1q2yf3p" name="Irrigate empty areas">
+      <bpmn:extensionElements>
+        <space:type>environmental</space:type>
+        <space:action>for all pp in (Empty Dry Areas), then pp.irrigation_status = 'irrigating'</space:action>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_07e41s9</bpmn:incoming>
+      <bpmn:outgoing>Flow_1xi34wn</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_0skrcr6" name="Block areas">
+      <bpmn:extensionElements>
+        <space:type>environmental</space:type>
+        <space:action>for all pp in (Dry Areas), then pp.is_accessible = false</space:action>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_ControllerBlock</bpmn:incoming>
+      <bpmn:outgoing>Flow_1xqsxn3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:startEvent id="Event_1c5hxmt" name="Start">
+      <bpmn:extensionElements />
+      <bpmn:outgoing>Flow_12rztko</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gateway_1e6tf49">
+      <bpmn:incoming>Flow_12rztko</bpmn:incoming>
+      <bpmn:incoming>Flow_06opwd6</bpmn:incoming>
+      <bpmn:outgoing>Flow_1bzvdqm</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:eventBasedGateway id="Gateway_08tddgp">
+      <bpmn:incoming>Flow_1bzvdqm</bpmn:incoming>
+      <bpmn:outgoing>Flow_1nqlxwn</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0zz2wbi</bpmn:outgoing>
+      <bpmn:outgoing>Flow_ControllerTimer</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:task id="Activity_1jbycq1" name="Open areas">
+      <bpmn:extensionElements>
+        <space:type>environmental</space:type>
+        <space:action>for all pp in (Moist Areas), then pp.is_accessible = true</space:action>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0bvxoxq</bpmn:incoming>
+      <bpmn:outgoing>Flow_1isnqeo</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_02q2zmr" name="Terminate irrigation">
+      <bpmn:extensionElements>
+        <space:type>environmental</space:type>
+        <space:action>for all pp in (Moist Areas), then pp.irrigation_status = 'irrigated'</space:action>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_14zyhxr</bpmn:incoming>
+      <bpmn:outgoing>Flow_0bvxoxq</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Event_0br1gx9" name="Moist areas detected">
+      <bpmn:incoming>Flow_0zz2wbi</bpmn:incoming>
+      <bpmn:outgoing>Flow_14zyhxr</bpmn:outgoing>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_1m4oewb">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">Moist Areas.count &gt; 0</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Event_1s8gyo6" name="Dry areas detected">
+      <bpmn:incoming>Flow_1nqlxwn</bpmn:incoming>
+      <bpmn:outgoing>Flow_1716gn7</bpmn:outgoing>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_17aroz9">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">Dry Areas.count &gt; 0</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_ControllerDryMerge">
+      <bpmn:incoming>Flow_1716gn7</bpmn:incoming>
+      <bpmn:incoming>Flow_TimerToDry</bpmn:incoming>
+      <bpmn:outgoing>Flow_ControllerBlock</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_ControllerBlock" sourceRef="Gateway_ControllerDryMerge" targetRef="Activity_0skrcr6" />
+    <bpmn:intermediateCatchEvent id="Event_1s67tcw" name="Check again">
+      <bpmn:incoming>Flow_ControllerTimer</bpmn:incoming>
+      <bpmn:outgoing>Flow_TimerToDry</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_0b7rvs0">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT2S</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_TimerToDry" sourceRef="Event_1s67tcw" targetRef="Gateway_ControllerDryMerge" />
+    <bpmn:sequenceFlow id="Flow_ControllerTimer" sourceRef="Gateway_08tddgp" targetRef="Event_1s67tcw" />
     <bpmn:association id="Association_1039xum" associationDirection="None" sourceRef="Activity_1vpmgt4" targetRef="TextAnnotation_0qqnqe1" />
   </bpmn:process>
   <bpmn:message id="Message_1jl01ju" name="visit_settings_message" />
@@ -1146,10 +1156,6 @@ myPlace().visitor_count ++</bpmn:text>
       <bpmndi:BPMNShape id="Activity_1vpmgt4_di" bpmnElement="Activity_1vpmgt4">
         <dc:Bounds x="790" y="270" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Association_1039xum_di" bpmnElement="Association_1039xum">
-        <di:waypoint x="836" y="270" />
-        <di:waypoint x="832" y="235" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_12rztko_di" bpmnElement="Flow_12rztko">
         <di:waypoint x="220" y="310" />
         <di:waypoint x="257" y="310" />
@@ -1217,29 +1223,9 @@ myPlace().visitor_count ++</bpmn:text>
         <di:waypoint x="282" y="570" />
         <di:waypoint x="282" y="335" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Association_1rbdaiq_di" bpmnElement="Association_1rbdaiq">
-        <di:waypoint x="650" y="270" />
-        <di:waypoint x="644" y="245" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Association_08bg0z3_di" bpmnElement="Association_08bg0z3">
-        <di:waypoint x="744" y="430" />
-        <di:waypoint x="742" y="460" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Association_1lyzigj_di" bpmnElement="Association_1lyzigj">
-        <di:waypoint x="965" y="432" />
-        <di:waypoint x="947" y="460" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Association_1tml1zf_di" bpmnElement="Association_1tml1zf">
-        <di:waypoint x="1040" y="270" />
-        <di:waypoint x="1049" y="233" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Association_01tzpno_di" bpmnElement="Association_01tzpno">
-        <di:waypoint x="473" y="173" />
-        <di:waypoint x="476" y="160" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Association_1uyaf1u_di" bpmnElement="Association_1uyaf1u">
-        <di:waypoint x="468" y="482" />
-        <di:waypoint x="468" y="460" />
+      <bpmndi:BPMNEdge id="Association_1039xum_di" bpmnElement="Association_1039xum">
+        <di:waypoint x="836" y="270" />
+        <di:waypoint x="832" y="235" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="TextAnnotation_180v2wf_di" bpmnElement="TextAnnotation_180v2wf">
         <dc:Bounds x="450" y="1100" width="220" height="41" />
@@ -1254,7 +1240,7 @@ myPlace().visitor_count ++</bpmn:text>
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1drziq0_di" bpmnElement="TextAnnotation_1drziq0">
-        <dc:Bounds x="380" y="660" width="239.9988034460753" height="40.996928844926614" />
+        <dc:Bounds x="380" y="660" width="240" height="41" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1ohjqqx_di" bpmnElement="TextAnnotation_1ohjqqx">
@@ -1262,7 +1248,7 @@ myPlace().visitor_count ++</bpmn:text>
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1ob6dky_di" bpmnElement="TextAnnotation_1ob6dky">
-        <dc:Bounds x="470" y="870" width="239.99451754385967" height="55.99485492577598" />
+        <dc:Bounds x="470" y="870" width="240" height="56" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1bozkoc_di" bpmnElement="TextAnnotation_1bozkoc">
@@ -1278,7 +1264,7 @@ myPlace().visitor_count ++</bpmn:text>
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_01k4bbj_di" bpmnElement="TextAnnotation_01k4bbj">
-        <dc:Bounds x="1040" y="1660" width="159.9974593495935" height="40.65040650406504" />
+        <dc:Bounds x="1040" y="1660" width="160" height="41" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_03pj63j_di" bpmnElement="TextAnnotation_03pj63j">
@@ -1302,7 +1288,7 @@ myPlace().visitor_count ++</bpmn:text>
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_0zfulis_di" bpmnElement="TextAnnotation_0zfulis">
-        <dc:Bounds x="1260" y="2111" width="239.99451754385962" height="44.99831309041836" />
+        <dc:Bounds x="1260" y="2111" width="240" height="45" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1xf1fg8_di" bpmnElement="TextAnnotation_1xf1fg8">
@@ -1313,12 +1299,35 @@ myPlace().visitor_count ++</bpmn:text>
         <dc:Bounds x="1970" y="2323" width="280" height="30" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1vl9ijw_di" bpmnElement="TextAnnotation_1vl9ijw">
+        <dc:Bounds x="570" y="210" width="190" height="35" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_0s09106_di" bpmnElement="TextAnnotation_0s09106">
+        <dc:Bounds x="984" y="193" width="216" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_0qqnqe1_di" bpmnElement="TextAnnotation_0qqnqe1">
+        <dc:Bounds x="760" y="190" width="217" height="45" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1ms37nt_di" bpmnElement="TextAnnotation_1ms37nt">
+        <dc:Bounds x="634" y="390" width="221" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_16avb32_di" bpmnElement="TextAnnotation_16avb32">
+        <dc:Bounds x="880" y="387" width="200" height="45" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_18tk8x5" bpmnElement="TextAnnotation_0optu7x">
         <dc:Bounds x="1580" y="1610" width="170" height="41" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_1ur32np" bpmnElement="TextAnnotation_1spi0z7">
         <dc:Bounds x="1520" y="2120" width="172" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1127w0e_di" bpmnElement="TextAnnotation_1127w0e">
+        <dc:Bounds x="430" y="130" width="190" height="30" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_0qghpb3_di" bpmnElement="TextAnnotation_0qghpb3">
+        <dc:Bounds x="425" y="420" width="150" height="40" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="DataOutputAssociation_1onqtwn_di" bpmnElement="DataOutputAssociation_1onqtwn">
@@ -1455,29 +1464,30 @@ myPlace().visitor_count ++</bpmn:text>
         <di:waypoint x="1880" y="2200" />
         <di:waypoint x="1898" y="2160" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="TextAnnotation_1vl9ijw_di" bpmnElement="TextAnnotation_1vl9ijw">
-        <dc:Bounds x="570" y="210" width="190" height="35" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="TextAnnotation_0qqnqe1_di" bpmnElement="TextAnnotation_0qqnqe1">
-        <dc:Bounds x="760" y="190" width="217" height="45" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="TextAnnotation_1ms37nt_di" bpmnElement="TextAnnotation_1ms37nt">
-        <dc:Bounds x="634" y="390" width="221" height="40" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="TextAnnotation_16avb32_di" bpmnElement="TextAnnotation_16avb32">
-        <dc:Bounds x="880" y="387" width="200" height="45" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="TextAnnotation_0s09106_di" bpmnElement="TextAnnotation_0s09106">
-        <dc:Bounds x="984" y="193" width="216" height="40" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="TextAnnotation_1127w0e_di" bpmnElement="TextAnnotation_1127w0e">
-        <dc:Bounds x="430" y="130" width="190" height="30" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="TextAnnotation_0qghpb3_di" bpmnElement="TextAnnotation_0qghpb3">
-        <dc:Bounds x="425" y="420" width="150" height="40" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Association_1rbdaiq_di" bpmnElement="Association_1rbdaiq">
+        <di:waypoint x="650" y="270" />
+        <di:waypoint x="644" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_08bg0z3_di" bpmnElement="Association_08bg0z3">
+        <di:waypoint x="744" y="430" />
+        <di:waypoint x="742" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1lyzigj_di" bpmnElement="Association_1lyzigj">
+        <di:waypoint x="965" y="432" />
+        <di:waypoint x="947" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1tml1zf_di" bpmnElement="Association_1tml1zf">
+        <di:waypoint x="1040" y="270" />
+        <di:waypoint x="1049" y="233" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_01tzpno_di" bpmnElement="Association_01tzpno">
+        <di:waypoint x="473" y="173" />
+        <di:waypoint x="476" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1uyaf1u_di" bpmnElement="Association_1uyaf1u">
+        <di:waypoint x="468" y="482" />
+        <di:waypoint x="468" y="460" />
+      </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

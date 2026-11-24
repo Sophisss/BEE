@@ -176,8 +176,19 @@ const generateLeafletHTML = (
         .filter(Boolean);
 
     // 6. Participants Offsetting
+    const humanParticipantIds = Array.from(new Set(
+        participants
+            .filter((participant) => !isDeviceParticipant(participant))
+            .map((participant) => participant.id)
+    )).sort();
+    const participantColorById = new Map<string, string>();
+    humanParticipantIds.forEach((id, index) => {
+        const hue = Math.floor((index * 360) / humanParticipantIds.length);
+        participantColorById.set(id, `hsl(${hue}, 78%, 42%)`);
+    });
+
     const validHumanParticipants = participants.filter((p) => {
-        if (isDeviceParticipant(p)) return false;
+        if (isDeviceParticipant(p) || p.processActive !== true) return false;
 
         if (!p.currentPlaceId || p.currentPlaceId === 'Unknown') return false;
         return placeCentersById.has(p.currentPlaceId);
@@ -212,6 +223,7 @@ const generateLeafletHTML = (
                 id: p.id,
                 name: p.rawName || p.name || 'Participant',
                 isSelected: p.id === activeParticipantId,
+                color: participantColorById.get(p.id) || '#2563eb',
                 center: [lat, lng],
             };
         })
@@ -242,8 +254,12 @@ const generateLeafletHTML = (
             <style>
                 body, html, #map { margin: 0; padding: 0; height: 100%; width: 100%; background: #f8fafc; }
                 .participant-label { background: white; border: none; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.25); padding: 4px 10px; font-family: sans-serif; font-weight: 600; font-size: 13px; color: #1e293b; }
-                .user-location-icon { width: 12px; height: 12px; background-color: #38bdf8; border: 2px solid #0284c7; border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
-                .user-location-icon.active { background-color: #0284c7; border: 2px solid #ffffff; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.4); z-index: 1000 !important; }
+                .participant-marker { display: block; width: 12px; height: 12px; box-sizing: border-box; background-color: var(--participant-color); border: 2px solid #ffffff; border-radius: 50%; box-shadow: 0 0 0 1px var(--participant-color), 0 1px 4px rgba(0,0,0,0.3); }
+                .participant-marker.active { box-shadow: 0 0 0 3px color-mix(in srgb, var(--participant-color) 45%, transparent); }
+                .participant-legend { position: absolute; right: 12px; bottom: 12px; z-index: 1000; max-width: min(220px, calc(100% - 24px)); max-height: 35%; overflow-y: auto; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: rgba(255,255,255,0.95); box-shadow: 0 1px 6px rgba(10,30,70,0.18); font: 12px sans-serif; color: #1e293b; }
+                .participant-legend-title { margin-bottom: 5px; font-weight: 700; }
+                .participant-legend-item { display: flex; align-items: center; gap: 7px; padding: 2px 0; }
+                .participant-legend-dot { width: 11px; height: 11px; flex: 0 0 11px; border: 2px solid; border-radius: 50%; }
                 .device-count { display: flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; border-radius: 6px; background: #6d28d9; color: white; border: 2px solid white; box-shadow: 0 1px 5px rgba(0,0,0,.4); font: bold 10px sans-serif; }
                 
                 /* Standard Transit Step Icon */
@@ -290,6 +306,7 @@ const generateLeafletHTML = (
         </head>
         <body>
             <div id="map"></div>
+            <div class="participant-legend" id="participant-legend" aria-label="Participant colors"></div>
             <script>
                 if (!window.mapInstance) {
                     // Allow deep zooming up to level 22
@@ -423,11 +440,34 @@ const generateLeafletHTML = (
                 });
 
                 // Participant Markers
+                const participantLegend = document.getElementById('participant-legend');
+                if (participantsList.length > 0) {
+                    const legendTitle = document.createElement('div');
+                    legendTitle.className = 'participant-legend-title';
+                    legendTitle.textContent = 'Participants';
+                    participantLegend.appendChild(legendTitle);
+                }
                 participantsList.forEach(function(p) {
-                    const customIcon = L.divIcon({ className: 'user-location-icon' + (p.isSelected ? ' active' : ''), iconSize: [12, 12] });
+                    const customIcon = L.divIcon({
+                        className: '',
+                        html: '<span class="participant-marker' + (p.isSelected ? ' active' : '') + '" style="--participant-color:' + p.color + '"></span>',
+                        iconSize: [16, 16],
+                        iconAnchor: [8, 8]
+                    });
                     const marker = L.marker(p.center, { icon: customIcon }).addTo(map);
                     marker.bindTooltip(p.name, { permanent: false, direction: 'right', offset: [10, 0], className: 'participant-label' });
                     window.mapLayers.push(marker);
+
+                    const item = document.createElement('div');
+                    item.className = 'participant-legend-item';
+                    const dot = document.createElement('span');
+                    dot.className = 'participant-legend-dot';
+                    dot.style.backgroundColor = p.color;
+                    dot.style.borderColor = p.color;
+                    const label = document.createElement('span');
+                    label.textContent = p.name;
+                    item.append(dot, label);
+                    participantLegend.appendChild(item);
                 });
 
                 devices.forEach(function(device) {
@@ -520,6 +560,7 @@ export const LeafletMapView: React.FC<LeafletMapViewProps> = ({
             name: participant.rawName || participant.name,
             place: participant.currentPlaceId,
             device: getDeviceType(participant),
+            processActive: participant.processActive,
         })),
         activeParticipantId,
         activeTourSteps,
