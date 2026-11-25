@@ -32,6 +32,8 @@ BEE/
 
 ## 🚀 Quick Start: Run the Tool Locally
 
+For the complete workflow, from defining preferences and the environment through deployment and execution, see the [BEE Setup and Execution Guide](docs/EXECUTION_GUIDE.md).
+
 ### Prerequisites
 
 - **Node.js** (v18 or higher)
@@ -94,8 +96,8 @@ If you are on Windows, use **Git Bash** to run the Camunda Modeler commands. Bui
 |---|---|
 | Camunda Cockpit | http://localhost:8082/camunda/app/cockpit |
 | Camunda Tasklist | http://localhost:8082/camunda/app/tasklist |
-| BEE Environment Cockpit | http://localhost:8082/environment.html |
-| BEE Mobile App | http://localhost:8082/mobile.html |
+
+Run the mobile app separately with `cd bee-mobile-app && npm install && npm run web`, then open the URL printed by Expo.
 
 To run one of the available scenarios, set the scenario value in `camunda-bpmn-engine/src/main/resources/application.properties` (for example `app.scenario=university`). The engine will load the corresponding configuration from the available case studies in `BPM26_case_studies/`.
 If `app.scenario` is not specified in `camunda-bpmn-engine/src/main/resources/application.properties`, you can use the provided environment modeler to create your own environment, export it as a JSON file, and include it in the process deployment as an additional file.
