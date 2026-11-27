@@ -3107,8 +3107,22 @@
     },
     {
       "id": "Edge_yohe4igmqp",
+      "name": "A3>A4",
+      "source": "Place_8",
+      "target": "Place_9",
+      "attributes": []
+    },
+    {
+      "id": "Edge_a3_en2",
       "name": "A3>EN2",
       "source": "Place_8",
+      "target": "Place_10",
+      "attributes": []
+    },
+    {
+      "id": "Edge_en2_a4",
+      "name": "EN2>A4",
+      "source": "Place_10",
       "target": "Place_9",
       "attributes": []
     },
