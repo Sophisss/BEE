@@ -27,6 +27,7 @@ import {
 } from '../services/navigationService';
 import {styles} from './MapScreen.styles';
 import {getDeviceType, isDeviceParticipant} from '../utils/participantVisibility';
+import {getChangedPlaceAttributes} from '../utils/placeAttributeUpdates';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Map'>;
 
@@ -208,6 +209,8 @@ export const MapScreen: React.FC<Props> = ({route}) => {
     const [actionError, setActionError] = useState<string | null>(null);
     const [isUpdatingPosition, setIsUpdatingPosition] = useState<boolean>(false);
     const [draftAttributes, setDraftAttributes] = useState<Record<string, any>>({});
+    const [editedAttributeKeys, setEditedAttributeKeys] = useState<Set<string>>(new Set());
+    const editingOriginalAttributesRef = useRef<Record<string, unknown>>({});
     const [isEditingAttributes, setIsEditingAttributes] = useState<boolean>(false);
     const [isSavingAttributes, setIsSavingAttributes] = useState<boolean>(false);
     const [activeTour, setActiveTour] = useState<TourResult | null>(null);
@@ -297,10 +300,13 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         if (!environment.places.length) return undefined;
         return environment.places.find((p) => p.id === selectedPlaceId) || currentPlace || environment.places[0];
     }, [environment.places, selectedPlaceId, currentPlace]);
+    const selectedPlaceRef = useRef(selectedPlace?.id);
+    selectedPlaceRef.current = selectedPlace?.id;
 
     // Reset editing state and sync draft attributes when selecting a different place
     useEffect(() => {
         setIsEditingAttributes(false);
+        setEditedAttributeKeys(new Set());
         if (selectedPlace) {
             setDraftAttributes(selectedPlace.attributes || {});
         }
@@ -856,54 +862,63 @@ export const MapScreen: React.FC<Props> = ({route}) => {
     };
 
     /**
-     * Saves all draft attributes for the selected place, parsing values and handling individual attribute update failures gracefully.
+     * Saves all edited attributes for the currently selected place, sending updates to the server and handling any errors or refreshes needed.
      */
     const handleSaveAllAttributes = async () => {
         if (!selectedPlace) return;
-        setIsSavingAttributes(true);
-        const previousAttributes = {...(selectedPlace.attributes || {})};
-
-        try {
-            const parsedAttributes: Record<string, any> = {};
-
-            // Parse values prior to submitting
-            for (const [key, rawValue] of Object.entries(draftAttributes)) {
-                let parsedValue: any = rawValue;
-                if (rawValue === 'true') parsedValue = true;
-                else if (rawValue === 'false') parsedValue = false;
-                else if (typeof rawValue === 'string' && !isNaN(Number(rawValue)) && rawValue.trim() !== '') {
-                    parsedValue = Number(rawValue);
-                }
-                parsedAttributes[key] = parsedValue;
-            }
-
-            // 1. Submit updates to the backend while isolating individual attribute failures
-            const updatePromises = Object.entries(parsedAttributes).map(([key, val]) =>
-                updatePlaceAttributeApi(selectedPlace.id, key, val).catch((err) => {
-                    console.warn(`Failed to update attribute ${key}:`, err);
-                    return null;
-                })
-            );
-            await Promise.all(updatePromises);
-
-            // 2. Update local environment state to reflect the new attributes
-            setEnvironment((prev) => ({
-                ...prev,
-                places: prev.places.map((p) => (p.id === selectedPlace.id ? {...p, attributes: parsedAttributes} : p)),
-            }));
-
-            // 3. Refresh participants to ensure any attribute changes affecting them are captured
-            const freshParticipants = await refreshParticipantsApi();
-            if (freshParticipants && freshParticipants.length > 0) {
-                setParticipants(freshParticipants);
-            }
-
-            await reloadPendingActions(false);
+        const placeId = selectedPlace.id;
+        const changedAttributes = getChangedPlaceAttributes(
+            editingOriginalAttributesRef.current, draftAttributes, editedAttributeKeys
+        );
+        const entries = Object.entries(changedAttributes);
+        if (entries.length === 0) {
+            setEditedAttributeKeys(new Set());
             setIsEditingAttributes(false);
+            return;
+        }
 
+        setIsSavingAttributes(true);
+        try {
+            const results = await Promise.allSettled(
+                entries.map(([key, value]) => updatePlaceAttributeApi(placeId, key, value))
+            );
+            const failedKeys = entries
+                .filter((_, index) => results[index].status === 'rejected')
+                .map(([key]) => key);
+            results.forEach((result, index) => {
+                if (result.status === 'rejected') {
+                    console.warn(`Failed to update attribute ${entries[index][0]}:`, result.reason);
+                }
+            });
+
+            let refreshFailed = false;
+            try {
+                const freshPlace = (await fetchPhysicalPlacesApi()).find((place: Place) => place.id === placeId);
+                if (!freshPlace) throw new Error(`Place ${placeId} not found after saving`);
+                setEnvironment((prev) => ({
+                    ...prev,
+                    places: prev.places.map((place) => place.id === placeId ? freshPlace : place),
+                }));
+            } catch (error) {
+                refreshFailed = true;
+                console.warn('Failed to refresh place attributes after saving:', error);
+            }
+
+            if (selectedPlaceRef.current === placeId) {
+                setEditedAttributeKeys(new Set(failedKeys));
+                setIsEditingAttributes(failedKeys.length > 0);
+            }
+            if (failedKeys.length > 0) {
+                triggerAlert('Update Failed',
+                    `Could not confirm updates for ${selectedPlace.name || placeId}: ${failedKeys.join(', ')}. Some changes may have been applied; check the current values before retrying.`);
+            } else if (refreshFailed) {
+                triggerAlert('Refresh Failed',
+                    `The updates for ${selectedPlace.name || placeId} were sent, but the latest place attributes could not be retrieved.`);
+            }
         } catch (error) {
-            setDraftAttributes(previousAttributes);
-            triggerAlert('❌ Update Failed', 'Failed to save place attributes. Previous values restored.');
+            console.warn('Failed to save place attributes:', error);
+            triggerAlert('Update Failed',
+                `Could not save attributes for ${selectedPlace.name || placeId}. Check the current values before retrying.`);
         } finally {
             setIsSavingAttributes(false);
         }
@@ -1230,8 +1245,13 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                                         <PlaceAttributesCard
                                             placeName={selectedPlace.name || selectedPlace.id}
                                             attributes={filteredAttributes}
+                                            readOnly={isSavingAttributes}
                                             onAttributeChange={(key, value) => {
+                                                if (!isEditingAttributes) {
+                                                    editingOriginalAttributesRef.current = {...draftAttributes};
+                                                }
                                                 setIsEditingAttributes(true);
+                                                setEditedAttributeKeys((previous) => new Set(previous).add(key));
                                                 setDraftAttributes((prev) => ({
                                                     ...prev,
                                                     [key]: value,

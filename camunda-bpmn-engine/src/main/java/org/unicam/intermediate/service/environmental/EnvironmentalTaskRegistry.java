@@ -169,7 +169,8 @@ public class EnvironmentalTaskRegistry {
             }
 
             String action = taskInfo.action();
-            if (action == null || action.isBlank()) {
+            if ((action == null || action.isBlank())
+                    && (taskInfo.guardExpression() == null || taskInfo.guardExpression().isBlank())) {
                 continue;
             }
 
