@@ -16,6 +16,7 @@ import {
     fetchParticipantTourApi,
     refreshParticipantsApi,
     refreshPendingActionsApi,
+    completePendingConfirmationApi,
     updateParticipantPositionFromCoordinatesApi,
     updateParticipantPositionApi,
     updatePlaceAttributeApi,
@@ -205,6 +206,7 @@ export const MapScreen: React.FC<Props> = ({route}) => {
     const [longitudeInput, setLongitudeInput] = useState('');
     const [logicalPlaces, setLogicalPlaces] = useState<Record<string, string[]>>({});
     const [pendingActions, setPendingActions] = useState<PendingAction[]>([]);
+    const [completingActionId, setCompletingActionId] = useState<string | null>(null);
     const [loadingActions, setLoadingActions] = useState<boolean>(false);
     const [actionError, setActionError] = useState<string | null>(null);
     const [isUpdatingPosition, setIsUpdatingPosition] = useState<boolean>(false);
@@ -490,6 +492,29 @@ export const MapScreen: React.FC<Props> = ({route}) => {
             if (showLoading && activeParticipantIdRef.current === activeParticipantId) setLoadingActions(false);
         }
     }, [activeParticipantId]);
+
+    /**
+     * Handles the confirmation of a pending action for the active participant.
+     * @param taskId The ID of the pending action to confirm.
+     */
+    const handleConfirmAction = async (taskId: string) => {
+        if (!activeParticipantId || completingActionId) return;
+        const participantId = activeParticipantId;
+        setCompletingActionId(taskId);
+        setActionError(null);
+        try {
+            await completePendingConfirmationApi(participantId, taskId);
+            if (activeParticipantIdRef.current === participantId) {
+                await reloadPendingActions(false);
+            }
+        } catch (error) {
+            if (activeParticipantIdRef.current === participantId) {
+                setActionError(error instanceof Error ? error.message : 'Unable to confirm action');
+            }
+        } finally {
+            setCompletingActionId(null);
+        }
+    };
 
     /**
      * Waits for new pending actions to appear for a participant, retrying the fetch up to a maximum number of attempts.
@@ -1091,6 +1116,8 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                     pendingActions={pendingActions}
                     loadingActions={loadingActions}
                     actionError={actionError}
+                    completingActionId={completingActionId}
+                    onConfirm={handleConfirmAction}
                 />
 
                 {/* POSITION UPDATE PANEL */}

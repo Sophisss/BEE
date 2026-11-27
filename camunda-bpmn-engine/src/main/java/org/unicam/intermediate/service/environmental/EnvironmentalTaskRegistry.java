@@ -508,15 +508,6 @@ public class EnvironmentalTaskRegistry {
             PhysicalPlace place = placeOpt.get();
             Object parsedValue = parseValue(rawValue);
             place.getAttributes().put(attrKey, parsedValue);
-            if ("security_status".equalsIgnoreCase(attrKey)) {
-                String status = String.valueOf(parsedValue);
-                String alarm = "breach".equalsIgnoreCase(status) ? "on" : "safe".equalsIgnoreCase(status) ? "off" : null;
-                if (alarm != null) {
-                    place.getAttributes().put("alarm", alarm);
-                    log.info("[ENVIRONMENTAL] Synchronized alarm with security status | place='{}' | alarm={} | activity={}",
-                            placeRef, alarm, activityId);
-                }
-            }
             log.info("[ENVIRONMENTAL] Assignment executed: set attribute | place='{}' | {}={} | activity={}",
                     placeRef, attrKey, rawValue, activityId);
         }

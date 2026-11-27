@@ -45,6 +45,7 @@ Expressions can refer to the current place with `myPlace()` and to logical place
 
 Ensure that logical-place names used in destinations and guards match the environment, and that the BPMN flow handles cases where a guard is not yet satisfied. BEE tasks can wait until the required environmental condition becomes true.
 
+For a participant confirmation in the mobile app, use a BPMN **User Task** and add the Camunda property `mobileConfirmation` with value `true` to that task. Its name appears as the confirmation button in Pending Actions. Completing it advances that specific task; model any environmental updates in subsequent environmental tasks. Ordinary user tasks without this property retain their existing behavior.
 ## 4. Choose how to load the environment
 
 Choose **one** of the following options:

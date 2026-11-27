@@ -235,23 +235,18 @@ export async function updateParticipantPositionFromCoordinatesApi(
 export async function refreshPendingActionsApi(participantId: string): Promise<PendingAction[]> {
     if (!participantId) return [];
 
-    try {
-        const res = await apiCall<{ data?: any[] }>(
-            'GET',
-            `/api/environment/participants/${encodeURIComponent(participantId)}/actions/pending`
-        );
-        const actions = (res && res.data) || [];
+    const res = await apiCall<{ data?: PendingAction[] }>(
+        'GET',
+        `/api/environment/participants/${encodeURIComponent(participantId)}/actions/pending`
+    );
+    return res.data || [];
+}
 
-        return actions.map((action) => ({
-            activityId: action.activityId || '',
-            message: action.message || ('Perform action: ' + (action.action || 'unknown')),
-            action: action.action || '',
-            type: action.type || 'unknown'
-        }));
-    } catch (err) {
-        console.warn('Failed to load pending actions:', err);
-        return [];
-    }
+export async function completePendingConfirmationApi(participantId: string, taskId: string): Promise<void> {
+    await apiCall(
+        'POST',
+        `/api/environment/participants/${encodeURIComponent(participantId)}/actions/${encodeURIComponent(taskId)}/complete`
+    );
 }
 
 /**

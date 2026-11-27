@@ -24,6 +24,7 @@ import org.unicam.intermediate.service.environmental.unbinding.UnbindingTaskRegi
 import org.unicam.intermediate.service.participant.ParticipantDataService;
 import org.unicam.intermediate.service.participant.ParticipantService;
 import org.unicam.intermediate.service.EnvironmentChangeNotifier;
+import org.unicam.intermediate.service.task.ParticipantConfirmationService;
 
 import java.util.*;
 
@@ -48,6 +49,7 @@ public class EnvironmentController {
     private final RepositoryService repositoryService;
     private final RuntimeService runtimeService;
     private final BoundParticipantsDiscordanceMonitor boundParticipantsMonitor;
+    private final ParticipantConfirmationService participantConfirmationService;
 
     @GetMapping("/reload")
     public ResponseEntity<Response<String>> reloadEnvironmentGet() {
@@ -294,9 +296,10 @@ public class EnvironmentController {
 
             Participant participant = participantOpt.get();
 
-            // If the participant's position is null or blank, return an empty list of pending actions
+            List<Map<String, String>> confirmations = participantConfirmationService.pending(id);
+            // Confirmations do not require a physical position.
             if (participant.getPosition() == null || participant.getPosition().isBlank()) {
-                return ResponseEntity.ok(Response.ok(List.of()));
+                return ResponseEntity.ok(Response.ok(confirmations));
             }
 
             List<String> boundPartners = boundParticipantsMonitor.getBoundPartners(id);
@@ -320,7 +323,7 @@ public class EnvironmentController {
                 }
             }
 
-            List<Map<String, String>> pendingActions = new ArrayList<>();
+            List<Map<String, String>> pendingActions = new ArrayList<>(confirmations);
             List<Map<String, String>> pendingMovements = new ArrayList<>();
 
             // Aggregate pending actions and movements for the participant and any resolved participants
@@ -378,6 +381,25 @@ public class EnvironmentController {
                     .body(Response.error("Failed to retrieve pending actions: " + e.getMessage()));
         }
 
+    }
+
+    @PostMapping("/participants/{id}/actions/{taskId}/complete")
+    public ResponseEntity<Response<String>> completeParticipantConfirmation(
+            @PathVariable String id, @PathVariable String taskId) {
+        try {
+            if (participantDataService.getParticipant(id).isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Response.error("Participant not found: " + id));
+            }
+            if (!participantConfirmationService.complete(id, taskId)) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Response.error("Pending confirmation not found for participant"));
+            }
+            return ResponseEntity.ok(Response.ok("Confirmation completed"));
+        } catch (Exception e) {
+            log.error("[Environment API] Failed to complete confirmation {} for participant {}", taskId, id, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Response.error("Failed to complete confirmation: " + e.getMessage()));
+        }
     }
 
     /**
@@ -479,6 +501,10 @@ public class EnvironmentController {
                 log.warn("[TaskComplete] No active task found for participant '{}'", id);
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(Response.error("No active User Task found for participant: " + id));
+            }
+            if (participantConfirmationService.isMobileConfirmation(task)) {
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                        .body(Response.error("This task requires an explicit participant confirmation"));
             }
 
             String processInstanceId = task.getProcessInstanceId();
@@ -749,14 +775,14 @@ public class EnvironmentController {
         Task task = taskService.createTaskQuery()
                 .processInstanceBusinessKey(participantId)
                 .active()
-                .singleResult();
+                .list().stream().findFirst().orElse(null);
 
         // 2. Fallback: Search by task assignee
         if (task == null) {
             task = taskService.createTaskQuery()
                     .taskAssignee(participantId)
                     .active()
-                    .singleResult();
+                    .list().stream().findFirst().orElse(null);
         }
 
         // 3. Fallback: Search by process variable "participantId"
