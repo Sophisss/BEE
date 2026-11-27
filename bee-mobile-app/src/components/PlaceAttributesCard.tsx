@@ -164,7 +164,7 @@ const AttributeInput: React.FC<{
                         );
                     })}
                 </View>
-                {!readOnly && currentArray.length > 1 && (
+                {!readOnly && currentArray.length > 0 && (
                     <TouchableOpacity
                         style={styles.addGroupButton}
                         onPress={() => onChange(attrKey, [currentArray, []])}

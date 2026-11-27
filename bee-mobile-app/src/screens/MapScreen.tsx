@@ -19,10 +19,10 @@ import {
     updateParticipantPositionFromCoordinatesApi,
     updateParticipantPositionApi,
     updatePlaceAttributeApi,
-    notifyEnvironmentChangeApi
 } from '../services/api';
 import {
     buildTourStepsForMap,
+    getTourUpdate,
     TourResult,
 } from '../services/navigationService';
 import {styles} from './MapScreen.styles';
@@ -30,6 +30,10 @@ import {getDeviceType, isDeviceParticipant} from '../utils/participantVisibility
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Map'>;
 
+/**
+ * Extended interface for Place to include additional attributes that may be present
+ * in the API response but are not part of the base Place type.
+ */
 interface ExtendedPlace extends Place {
     attributes?: Record<string, any>;
     state?: string;
@@ -37,6 +41,10 @@ interface ExtendedPlace extends Place {
     is_accessible?: boolean;
 }
 
+/**
+ * Interface representing the structure of logical place data, which may include a name,
+ * a list of contained place references, conditions for inclusion, and a logical operator.
+ */
 interface LogicalPlaceData {
     name?: string;
     contains?: string[];
@@ -70,6 +78,11 @@ const isPlaceClosed = (place?: Place): boolean => {
     return false;
 };
 
+/**
+ * Evaluates whether a given place satisfies a logical condition based on its attributes.
+ * @param place The place to evaluate.
+ * @param condition The logical condition to check against the place's attributes.
+ */
 const matchesLogicalCondition = (
     place: Place,
     condition: NonNullable<LogicalPlaceData['conditions']>[number]
@@ -98,6 +111,12 @@ const matchesLogicalCondition = (
     }
 };
 
+/**
+ * Retrieves the IDs of places that are members of a given logical place.
+ * @param logicalPlace The logical place to evaluate.
+ * @param places The list of all available places.
+ * @returns An array of place IDs that are members of the logical place.
+ */
 const getLogicalPlaceMemberIds = (
     logicalPlace: LogicalPlaceData,
     places: Place[]
@@ -118,6 +137,9 @@ const getLogicalPlaceMemberIds = (
     return places.filter(matches).map((place) => place.id);
 };
 
+/**
+ * MapScreen component that displays a map with participants, places and navigation features.
+ */
 export const MapScreen: React.FC<Props> = ({route}) => {
     const {width: windowWidth} = useWindowDimensions();
     const isWideLayout = Platform.OS === 'web' && windowWidth >= 768;
@@ -127,6 +149,11 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         () => participants.find((p) => p.id === route.params?.activeParticipantId && !isDeviceParticipant(p))?.id
             || participants.find((p) => !isDeviceParticipant(p))?.id || ''
     );
+    const [routeParticipantId, setRouteParticipantId] = useState(activeParticipantId);
+    const routeParticipantIdRef = useRef(routeParticipantId);
+    routeParticipantIdRef.current = routeParticipantId;
+    const activeParticipantIdRef = useRef(activeParticipantId);
+    activeParticipantIdRef.current = activeParticipantId;
     const [showDevices, setShowDevices] = useState(false);
     const [selectedDeviceId, setSelectedDeviceId] = useState('');
     const [devicePositionInput, setDevicePositionInput] = useState('');
@@ -143,19 +170,34 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         [participants]
     );
     const selectedDevice = positionableDevices.find((device) => device.id === selectedDeviceId);
+
     useEffect(() => {
         if (!selectableParticipants.some((p) => p.id === activeParticipantId)) {
             setActiveParticipantId(selectableParticipants[0]?.id || '');
         }
     }, [selectableParticipants, activeParticipantId]);
+
+    useEffect(() => {
+        const requestedId = route.params?.activeParticipantId;
+        if (requestedId) {
+            setRouteParticipantId(requestedId);
+        } else if (!routeParticipantId && selectableParticipants.length > 0) {
+            setRouteParticipantId(selectableParticipants[0].id);
+        }
+    }, [route.params?.activeParticipantId, routeParticipantId, selectableParticipants]);
+
+    // Ensure a valid device is selected when the list of positionable devices changes
     useEffect(() => {
         if (!positionableDevices.some((device) => device.id === selectedDeviceId)) {
             setSelectedDeviceId(positionableDevices[0]?.id || '');
         }
     }, [positionableDevices, selectedDeviceId]);
+
+    // Synchronize the device position input field with the selected device's current place
     useEffect(() => {
         setDevicePositionInput(selectedDevice?.currentPlaceId || '');
     }, [selectedDeviceId, selectedDevice?.currentPlaceId]);
+
     const [environment, setEnvironment] = useState<EnvironmentData>({places: [], edges: []});
     const [positionInput, setPositionInput] = useState('');
     const [latitudeInput, setLatitudeInput] = useState('');
@@ -169,21 +211,18 @@ export const MapScreen: React.FC<Props> = ({route}) => {
     const [isEditingAttributes, setIsEditingAttributes] = useState<boolean>(false);
     const [isSavingAttributes, setIsSavingAttributes] = useState<boolean>(false);
     const [activeTour, setActiveTour] = useState<TourResult | null>(null);
+    const activeTourRef = useRef(activeTour);
     const [isPlaceDropdownOpen, setIsPlaceDropdownOpen] = useState<boolean>(false);
 
     // --- REFS FOR POLLING & TRACKING ---
     const lastManualMoveTimeRef = useRef<number>(0);
+    const positionRevisionRef = useRef(0);
     const isSwitchingParticipantRef = useRef<boolean>(false);
     const lastPositionRef = useRef<string | undefined>(undefined);
-    const unavailablePlacesRef = useRef<Set<string>>(new Set());
+    const unavailablePlacesRef = useRef<Set<string> | null>(null);
 
     // --- TRACK VISITED PLACES FOR GRAY PATH ---
     const [visitedPlaceIds, setVisitedPlaceIds] = useState<string[]>([]);
-    const visitedPlaceIdsRef = useRef<string[]>([]);
-
-    useEffect(() => {
-        visitedPlaceIdsRef.current = visitedPlaceIds;
-    }, [visitedPlaceIds]);
 
     // --- CUSTOM ALERT MODAL STATE ---
     const [alertModal, setAlertModal] = useState<{ visible: boolean; title: string; message: string }>({
@@ -199,7 +238,25 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         setAlertModal({visible: true, title, message});
     };
 
+    /**
+     * Handles the logic for notifying the user when they move off course or reach the last destination.
+     * @param previousTour The tour state before the user's movement.
+     * @param updatedTour The tour state after the user's movement.
+     * @param position The user's current position.
+     */
+    const notifyOffCourseMove = (previousTour: TourResult, updatedTour: TourResult, position: string) => {
+        const remainingTargets = previousTour.targetPlaceIds.filter((id) => id !== position);
+        if (previousTour.targetPlaceIds.length > 0 && remainingTargets.length === 0) {
+            triggerAlert('📍 Position Updated', 'You reached the last destination on your itinerary.');
+        } else if (updatedTour.navigationPath[0] !== position || updatedTour.navigationPath.length < 2) {
+            triggerAlert('⚠️ Route Unavailable', 'Your position changed, but a route to the remaining destinations could not be calculated.');
+        } else {
+            triggerAlert('📍 Position Updated', 'You moved off the scheduled route. The itinerary has been recalculated from your new position!');
+        }
+    };
+
     const activeParticipant = participants.find((p) => p.id === activeParticipantId);
+    const routeParticipant = participants.find((p) => p.id === routeParticipantId);
     const currentPlace = environment.places.find((p) => p.id === activeParticipant?.currentPlaceId);
     const [selectedPlaceId, setSelectedPlaceId] = useState<string>('');
 
@@ -210,24 +267,32 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         }
     }, [currentPlace?.id]);
 
-    // Track user movements in history
+    // Track visited places for the route participant, ensuring no duplicates are added
     useEffect(() => {
-        if (activeParticipant?.currentPlaceId) {
+        if (routeParticipant?.currentPlaceId && routeParticipant.currentPlaceId !== 'null') {
             setVisitedPlaceIds((prev) => {
-                if (!prev.includes(activeParticipant.currentPlaceId)) {
-                    return [...prev, activeParticipant.currentPlaceId];
+                if (!prev.includes(routeParticipant.currentPlaceId)) {
+                    return [...prev, routeParticipant.currentPlaceId];
                 }
                 return prev;
             });
         }
-    }, [activeParticipant?.currentPlaceId]);
+    }, [routeParticipantId, routeParticipant?.currentPlaceId]);
 
-    // Handle manual place selection from list
+    /**
+     * Handles the selection of a place from the dropdown list,
+     * updating the selected place state and closing the dropdown.
+     * @param placeId The ID of the place selected from the list.
+     */
     const handleSelectPlaceFromList = (placeId: string) => {
         setSelectedPlaceId(placeId);
         setIsPlaceDropdownOpen(false);
     };
 
+    /**
+     * Determines the currently selected place based on the selectedPlaceId, the user's current place,
+     * or defaults to the first available place in the environment.
+     */
     const selectedPlace = useMemo(() => {
         if (!environment.places.length) return undefined;
         return environment.places.find((p) => p.id === selectedPlaceId) || currentPlace || environment.places[0];
@@ -253,12 +318,10 @@ export const MapScreen: React.FC<Props> = ({route}) => {
 
         const loadInitialScreenData = async () => {
             try {
-                const [ppData, edgesData, rawLpData, tour, actions] = await Promise.all([
+                const [ppData, edgesData, rawLpData] = await Promise.all([
                     fetchPhysicalPlacesApi(),
                     fetchEdgesApi(),
                     fetchLogicalPlacesApi(),
-                    activeParticipantId ? fetchParticipantTourApi(activeParticipantId) : Promise.resolve(null),
-                    activeParticipantId ? refreshPendingActionsApi(activeParticipantId).catch(() => []) : Promise.resolve([]),
                 ]);
 
                 if (!isMounted) return;
@@ -268,6 +331,12 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                     edges: edgesData && edgesData.length > 0 ? edgesData : [],
                 });
 
+                if (unavailablePlacesRef.current === null) {
+                    unavailablePlacesRef.current = new Set(
+                        ppData.filter((place: Place) => isPlaceClosed(place)).map((place: Place) => place.id)
+                    );
+                }
+
                 if (rawLpData && rawLpData.length > 0) {
                     const normalizedLp: Record<string, string[]> = {};
                     rawLpData.forEach((logicalGroup: LogicalPlaceData) => {
@@ -276,10 +345,6 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                     });
                     setLogicalPlaces(normalizedLp);
                 }
-
-                if (tour) setActiveTour(tour);
-                if (actions) setPendingActions(actions);
-
             } catch (error) {
                 console.warn('Error during initial MapScreen load:', error);
             }
@@ -292,35 +357,39 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         };
     }, []);
 
-    // Switch active participant
+    // Load the app user's tour independently of the participant selected in the controls.
     useEffect(() => {
-        setIsEditingAttributes(false);
-        if (!activeParticipantId) {
-            setActiveTour(null);
+        positionRevisionRef.current += 1;
+        setActiveTour(null);
+        activeTourRef.current = null;
+        unavailablePlacesRef.current = environment.places.length > 0
+            ? new Set(environment.places.filter(isPlaceClosed).map((place) => place.id))
+            : null;
+        lastManualMoveTimeRef.current = 0;
+        setAlertModal((previous) => ({...previous, visible: false}));
+        if (!routeParticipantId) {
+            isSwitchingParticipantRef.current = false;
+            setVisitedPlaceIds([]);
             return;
         }
 
         isSwitchingParticipantRef.current = true;
-        lastPositionRef.current = activeParticipant?.currentPlaceId;
-        const initialVisited = activeParticipant?.currentPlaceId ? [activeParticipant.currentPlaceId] : [];
+        lastPositionRef.current = routeParticipant?.currentPlaceId;
+        const initialVisited = routeParticipant?.currentPlaceId && routeParticipant.currentPlaceId !== 'null'
+            ? [routeParticipant.currentPlaceId] : [];
         setVisitedPlaceIds(initialVisited);
-        visitedPlaceIdsRef.current = initialVisited;
 
         let isMounted = true;
 
         const loadInitialTourAndData = async () => {
             try {
-                const [tour, actions] = await Promise.all([
-                    fetchParticipantTourApi(activeParticipantId),
-                    refreshPendingActionsApi(activeParticipantId).catch(() => [])
-                ]);
+                const tour = await fetchParticipantTourApi(routeParticipantId);
 
                 if (isMounted) {
                     if (tour) setActiveTour(tour);
-                    if (actions) setPendingActions(actions);
                 }
             } catch (error) {
-                console.warn('Failed to load tour on participant switch:', error);
+                console.warn('Failed to load the app user tour:', error);
             } finally {
                 if (isMounted) {
                     isSwitchingParticipantRef.current = false;
@@ -333,7 +402,7 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         return () => {
             isMounted = false;
         };
-    }, [activeParticipantId]);
+    }, [routeParticipantId]);
 
     // --- BUILD TOUR STEPS FOR MAP ---
     const activeTourSteps = useMemo(() => {
@@ -341,15 +410,13 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         return buildTourStepsForMap(activeTour, environment.places);
     }, [activeTour, environment.places]);
 
-    const activeTourRef = useRef(activeTour);
-    const activeTourStepsRef = useRef(activeTourSteps);
-
     useEffect(() => {
         activeTourRef.current = activeTour;
-        activeTourStepsRef.current = activeTourSteps;
-    }, [activeTour, activeTourSteps]);
+    }, [activeTour]);
 
-    // --- COMBINE VISITED STEPS & RECALCULATED PATH ---
+    /**
+     * Combines the active tour steps with any previously visited places to create a comprehensive route for display on the map.
+     */
     const combinedMapSteps = useMemo(() => {
         const hasPois = activeTour?.targetPlaceIds && activeTour.targetPlaceIds.length > 0;
 
@@ -358,9 +425,7 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         }
 
         const currentStartPlaceId = activeTourSteps[0]?.placeId;
-        const pastVisitedIds = visitedPlaceIds.filter(
-            (id, index) => !(index === visitedPlaceIds.length - 1 && id === currentStartPlaceId)
-        );
+        const pastVisitedIds = visitedPlaceIds.filter((id) => id !== currentStartPlaceId);
 
         const visitedSteps = pastVisitedIds
             .map((id) => environment.places.find((p) => p.id === id))
@@ -397,22 +462,34 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         setPositionInput(activeParticipant?.currentPlaceId || '');
     }, [activeParticipantId, activeParticipant?.currentPlaceId]);
 
-    // --- REFRESH PENDING ACTIONS HELPER ---
+    // --- REFRESH PENDING ACTIONS HELPERS ---
+
+    /**
+     * Reloads the pending actions for the active participant, optionally showing a loading indicator.
+     * @param showLoading Whether to show a loading indicator while fetching the actions.
+     */
     const reloadPendingActions = useCallback(async (showLoading = false) => {
         if (!activeParticipantId) return;
         if (showLoading) setLoadingActions(true);
         setActionError(null);
         try {
             const actions = await refreshPendingActionsApi(activeParticipantId);
-            setPendingActions(actions);
+            if (activeParticipantIdRef.current === activeParticipantId) setPendingActions(actions);
         } catch (error) {
-            setActionError('Unable to retrieve pending actions');
-            setPendingActions([]);
+            if (activeParticipantIdRef.current === activeParticipantId) {
+                setActionError('Unable to retrieve pending actions');
+                setPendingActions([]);
+            }
         } finally {
-            if (showLoading) setLoadingActions(false);
+            if (showLoading && activeParticipantIdRef.current === activeParticipantId) setLoadingActions(false);
         }
     }, [activeParticipantId]);
 
+    /**
+     * Waits for new pending actions to appear for a participant, retrying the fetch up to a maximum number of attempts.
+     * @param participantId The ID of the participant for whom to fetch pending actions.
+     * @param maxAttempts The maximum number of attempts to fetch pending actions before giving up.
+     */
     const waitForNewPendingActions = async (participantId: string, maxAttempts = 5) => {
         for (let attempt = 0; attempt < maxAttempts; attempt++) {
             const actions = await refreshPendingActionsApi(participantId).catch(() => []);
@@ -426,16 +503,20 @@ export const MapScreen: React.FC<Props> = ({route}) => {
 
     // --- PERIODIC ENVIRONMENT POLLING & AUTOMATIC RE-ROUTING ---
     useEffect(() => {
+        let cancelled = false;
+        let fetching = false;
         const fetchEnvironmentData = async () => {
+            if (fetching || isSwitchingParticipantRef.current) return;
+            fetching = true;
+            const positionRevision = positionRevisionRef.current;
             try {
-                if (isSwitchingParticipantRef.current) return;
-
                 const [ppData, edgesData, rawLpData, participantsList] = await Promise.all([
                     fetchPhysicalPlacesApi(),
                     fetchEdgesApi(),
                     fetchLogicalPlacesApi(),
                     refreshParticipantsApi(),
                 ]);
+                if (cancelled || positionRevision !== positionRevisionRef.current) return;
 
                 setEnvironment((prev) => ({
                     ...prev,
@@ -452,7 +533,7 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                         const serverHasNull = !serverP.currentPlaceId || serverP.currentPlaceId === 'null';
                         const localHasValue = !!localP?.currentPlaceId && localP.currentPlaceId !== 'null';
 
-                        if ((isRecentlyMoved || serverHasNull) && localHasValue) {
+                        if (((isRecentlyMoved && serverP.id === routeParticipantId) || serverHasNull) && localHasValue) {
                             return {
                                 ...serverP,
                                 currentPlaceId: localP.currentPlaceId,
@@ -472,123 +553,85 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                 }
 
                 await reloadPendingActions(false);
-                if (!activeParticipantId) return;
+                if (cancelled || positionRevision !== positionRevisionRef.current || !routeParticipantId) return;
 
-                const freshParticipant = participantsList?.find((p) => p.id === activeParticipantId);
-                const freshPos = freshParticipant?.currentPlaceId;
-
-                // --- 1. IDENTIFY CLOSED PLACES & ROUTE VARIABLES ---
+                const freshParticipant = participantsList?.find((p) => p.id === routeParticipantId);
+                const freshPos = isRecentlyMoved ? lastPositionRef.current : freshParticipant?.currentPlaceId;
                 const currentUnavailableSet = new Set(
                     ppData.filter((p: Place) => isPlaceClosed(p)).map((p: Place) => p.id)
                 );
-                const previousUnavailableSet = unavailablePlacesRef.current;
-
-                // All planned places in the current active tour
-                const allPlannedPlaceIds = activeTourStepsRef.current.map((s) => s.placeId);
-
-                // Remaining steps ahead on the tour (excluding already visited places)
-                const remainingStepsBeforeMove = activeTourStepsRef.current
-                    .filter((s) => !visitedPlaceIdsRef.current.includes(s.placeId))
-                    .map((s) => s.placeId);
-
-                // --- 2. CHECK FOR STATE CHANGES (CLOSURES & REOPENING) ---
-                const newlyClosedPlaces = Array.from(currentUnavailableSet).filter(
-                    (id) => !previousUnavailableSet.has(id)
+                const updatedTour = await fetchParticipantTourApi(routeParticipantId);
+                if (cancelled || positionRevision !== positionRevisionRef.current) return;
+                const previousTour = activeTourRef.current;
+                const update = getTourUpdate(
+                    previousTour, updatedTour, lastPositionRef.current, freshPos,
+                    unavailablePlacesRef.current, currentUnavailableSet
                 );
 
-                const newlyReopenedPlaces = Array.from(previousUnavailableSet).filter(
-                    (id) => !currentUnavailableSet.has(id)
-                );
-
-                // Closure: notify & recalculate ONLY IF the place is part of the remaining steps on the route
-                const isClosedOnRemainingRoute = newlyClosedPlaces.some((placeId) =>
-                    remainingStepsBeforeMove.includes(placeId)
-                );
-
-                // Reopening: recalculate if ANY previously unavailable room is now reopened
-                const isReopenedOnRemainingRoute = newlyReopenedPlaces.length > 0;
-
-                // --- 3. CHECK FOR OFF-COURSE MOVEMENT ---
-                const hasPreviousPosition = !!lastPositionRef.current && lastPositionRef.current !== 'null';
-                const positionChanged = hasPreviousPosition && freshPos !== lastPositionRef.current;
-
-                if (positionChanged && freshPos) {
+                if (update.positionChanged && freshPos) {
                     setVisitedPlaceIds((prev) => (prev.includes(freshPos) ? prev : [...prev, freshPos]));
                 }
-
-                // --- 4. CONDITIONAL RE-ROUTING & NOTIFICATIONS ---
-                const updatedTour = await fetchParticipantTourApi(activeParticipantId);
-                const stepsArray = (updatedTour as any)?.steps || (updatedTour as any)?.navigationPath;
-
-                const hasRemainingTargets = Array.isArray(updatedTour?.targetPlaceIds) && updatedTour.targetPlaceIds.length > 0;
-                const hasValidSteps = Array.isArray(stepsArray) && stepsArray.length > 0;
-
-                if (updatedTour) {
+                if (update.shouldUpdate) {
                     setActiveTour(updatedTour);
-
-                    if (hasRemainingTargets) {
-                        if (!hasValidSteps) {
-                            const isRelevantClosure = newlyClosedPlaces.some(
-                                (id) => remainingStepsBeforeMove.includes(id) || updatedTour.targetPlaceIds.includes(id)
-                            ) || remainingStepsBeforeMove.some((id) => currentUnavailableSet.has(id));
-
-                            if (isRelevantClosure) {
-                                triggerAlert(
-                                    '⚠️ Route Blocked',
-                                    'A room on your path or a target POI is closed, making remaining destinations unreachable.'
-                                );
-                            }
-                        } else {
-                            const closedOnRouteId = newlyClosedPlaces.find(
-                                (id) => remainingStepsBeforeMove.includes(id) || updatedTour.targetPlaceIds.includes(id)
-                            ) || remainingStepsBeforeMove.find((id) => currentUnavailableSet.has(id));
-
-                            if (closedOnRouteId) {
-                                const closedPlace = ppData.find((p: Place) => p.id === closedOnRouteId);
-                                const name = closedPlace?.name || closedOnRouteId || 'A room';
-
-                                triggerAlert(
-                                    '⚠️ Route Recalculated',
-                                    `Room "${name}" along your path has been closed. An alternative route has been generated!`
-                                );
-                            } else if (newlyReopenedPlaces.length > 0) {
-                                const relevantReopenedId = newlyReopenedPlaces.find(
-                                    (id) => stepsArray.includes(id) || updatedTour.targetPlaceIds.includes(id)
-                                );
-
-                                if (relevantReopenedId) {
-                                    const reopenedPlace = ppData.find((p: Place) => p.id === relevantReopenedId);
-                                    const name = reopenedPlace?.name || relevantReopenedId || 'A room';
-
-                                    triggerAlert(
-                                        '🟢 Room Reopened',
-                                        `Room "${name}" is accessible again! Your itinerary has been optimized to include it.`
-                                    );
-                                }
-                            }
-                        }
+                    activeTourRef.current = updatedTour;
+                }
+                if (update.closedPlaceId) {
+                    const name = ppData.find((p: Place) => p.id === update.closedPlaceId)?.name || update.closedPlaceId;
+                    if (updatedTour.targetPlaceIds.length === 0 || updatedTour.navigationPath.length < 2) {
+                        triggerAlert('⚠️ Route Blocked', `Place "${name}" on your route is closed. Remaining destinations may be unreachable.`);
+                    } else {
+                        triggerAlert('⚠️ Route Recalculated', `Place "${name}" on your route is closed. Your itinerary has been updated.`);
                     }
+                } else if (update.reopenedPlaceId) {
+                    const name = ppData.find((p: Place) => p.id === update.reopenedPlaceId)?.name || update.reopenedPlaceId;
+                    triggerAlert('🟢 Place Reopened', `Place "${name}" is accessible again. Your itinerary has been updated.`);
+                } else if (update.positionChanged && lastPositionRef.current && lastPositionRef.current !== 'null'
+                    && freshPos && previousTour?.navigationPath.length
+                    && !previousTour.navigationPath.includes(freshPos)) {
+                    notifyOffCourseMove(previousTour, updatedTour, freshPos);
                 }
 
-                if (freshPos) lastPositionRef.current = freshPos;
+                if (freshPos && freshPos !== 'null') lastPositionRef.current = freshPos;
                 unavailablePlacesRef.current = currentUnavailableSet;
             } catch (err) {
                 console.warn('Backend fetch error:', err);
+            } finally {
+                fetching = false;
             }
         };
 
         fetchEnvironmentData().catch(e => console.warn('Error fetching environment data:', e));
         const interval = setInterval(fetchEnvironmentData, 3000);
-        return () => clearInterval(interval);
-    }, [activeParticipantId, reloadPendingActions]);
+        return () => {
+            cancelled = true;
+            clearInterval(interval);
+        };
+    }, [routeParticipantId, reloadPendingActions]);
 
     // --- FETCH PENDING ACTIONS ON PARTICIPANT CHANGE ---
+
+    // Reset pending actions and errors when the active participant changes
+    useEffect(() => {
+        setPendingActions([]);
+        setActionError(null);
+    }, [activeParticipantId]);
+
+    // Reload pending actions whenever the active participant or their current place changes
     useEffect(() => {
         reloadPendingActions(true).catch(e => console.warn('Error reloading pending actions:', e));
     }, [activeParticipantId, activeParticipant?.currentPlaceId, reloadPendingActions]);
 
+    /**
+     * Updates the local state of a participant's position without immediately syncing to the server.
+     * @param participantId The ID of the participant whose position is being updated.
+     * @param placeId The ID of the place to which the participant is being moved.
+     */
     const updateParticipantLocalPosition = (participantId: string, placeId: string) => {
-        lastManualMoveTimeRef.current = Date.now();
+        if (participantId === routeParticipantId) {
+            lastManualMoveTimeRef.current = Date.now();
+            lastPositionRef.current = placeId;
+            positionRevisionRef.current += 1;
+        }
         setParticipants((prev) =>
             prev.map((participant) =>
                 participant.id === participantId ? {...participant, currentPlaceId: placeId} : participant
@@ -600,15 +643,24 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         }
     };
 
+    /**
+     * Moves the active participant to a specified target place, updating both local state and the server.
+     * @param targetPlaceId The ID of the place to which the active participant should be moved.
+     */
     const moveActiveParticipant = async (targetPlaceId: string) => {
         if (!activeParticipantId) return;
+        if (targetPlaceId === activeParticipant?.currentPlaceId) return;
 
         const allPlannedPlaceIds = activeTourSteps.map((s) => s.placeId);
-        const isOffCourseMove = allPlannedPlaceIds.length > 0 && !allPlannedPlaceIds.includes(targetPlaceId);
+        const previousTour = activeTourRef.current;
+        const isRouteParticipant = activeParticipantId === routeParticipantId;
+        const isOffCourseMove = isRouteParticipant && allPlannedPlaceIds.length > 0 && !allPlannedPlaceIds.includes(targetPlaceId);
 
-        setVisitedPlaceIds((prev) =>
-            prev.includes(targetPlaceId) ? prev : [...prev, targetPlaceId]
-        );
+        if (isRouteParticipant) {
+            setVisitedPlaceIds((prev) =>
+                prev.includes(targetPlaceId) ? prev : [...prev, targetPlaceId]
+            );
+        }
 
         updateParticipantLocalPosition(activeParticipantId, targetPlaceId);
         setIsUpdatingPosition(true);
@@ -617,28 +669,32 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         try {
             await updateParticipantPositionApi(activeParticipantId, targetPlaceId);
 
-            // Sync tour immediately to update POIList in real time
-            const updatedTour = await fetchParticipantTourApi(activeParticipantId);
-            setActiveTour(updatedTour);
+            if (isRouteParticipant) {
+                const updatedTour = await fetchParticipantTourApi(routeParticipantId);
+                if (routeParticipantIdRef.current !== routeParticipantId) return;
+                setActiveTour(updatedTour);
 
-            if (isOffCourseMove) {
-                triggerAlert(
-                    '📍 Position Updated',
-                    'You moved off the scheduled route. The itinerary has been recalculated from your new position!'
-                );
+                if (isOffCourseMove && previousTour) {
+                    notifyOffCourseMove(previousTour, updatedTour, targetPlaceId);
+                }
             }
 
             const updatedActions = await waitForNewPendingActions(activeParticipantId);
-            setPendingActions(updatedActions);
+            if (activeParticipantIdRef.current === activeParticipantId) setPendingActions(updatedActions);
 
         } catch (error) {
-            triggerAlert('Synchronization Error', 'Position updated locally, but server sync failed.');
+            if (activeParticipantIdRef.current === activeParticipantId) {
+                triggerAlert('Synchronization Error', 'Position updated locally, but server sync failed.');
+            }
         } finally {
             setIsUpdatingPosition(false);
             setLoadingActions(false);
         }
     };
 
+    /**
+     * Moves the selected device to a new place based on user input, updating both local state and the server.
+     */
     const moveSelectedDevice = async () => {
         if (!selectedDevice) return;
 
@@ -671,6 +727,9 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         }
     };
 
+    /**
+     * Fetches the current position of the active participant from the server and updates local state accordingly.
+     */
     const loadCurrentPosition = async () => {
         if (!activeParticipantId) return;
 
@@ -678,7 +737,9 @@ export const MapScreen: React.FC<Props> = ({route}) => {
             setIsUpdatingPosition(true);
             const position = await fetchParticipantPositionApi(activeParticipantId);
             setPositionInput(position || '');
-            updateParticipantLocalPosition(activeParticipantId, position || '');
+            setParticipants((previous) => previous.map((participant) =>
+                participant.id === activeParticipantId ? {...participant, currentPlaceId: position || ''} : participant
+            ));
             await reloadPendingActions(false);
         } catch (error) {
             triggerAlert('Synchronization Error', 'Unable to retrieve current position from server.');
@@ -687,6 +748,9 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         }
     };
 
+    /**
+     * Handles manual movement of the active participant to a new place based on user input.
+     */
     const handleManualMove = async () => {
         const trimmed = positionInput.trim().toLowerCase();
         if (!trimmed) return;
@@ -703,6 +767,9 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         }
     };
 
+    /**
+     * Uses the phone's GPS to set the latitude and longitude inputs.
+     */
     const usePhoneGps = () => {
         if (typeof navigator === 'undefined' || !navigator.geolocation) {
             triggerAlert('GPS Unavailable', 'Geolocation is not supported in this environment.');
@@ -721,6 +788,9 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         );
     };
 
+    /**
+     * Sets the active participant's position based on the provided latitude and longitude inputs.
+     */
     const handleSetPositionFromCoordinates = async () => {
         if (!activeParticipantId) return;
 
@@ -739,19 +809,35 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                 latitude,
                 longitude
             );
+            if (activeParticipantIdRef.current !== activeParticipantId) return;
 
             if (resolvedPlaceId) {
-                setVisitedPlaceIds((prev) =>
-                    prev.includes(resolvedPlaceId) ? prev : [...prev, resolvedPlaceId]
-                );
+                const isRouteParticipant = activeParticipantId === routeParticipantId;
+                const previousTour = activeTourRef.current;
+                const isOffCourseMove = isRouteParticipant && activeParticipant?.currentPlaceId
+                    && activeParticipant.currentPlaceId !== 'null'
+                    && activeParticipant.currentPlaceId !== resolvedPlaceId
+                    && activeTourSteps.length > 0
+                    && !activeTourSteps.some((step) => step.placeId === resolvedPlaceId);
+                if (isRouteParticipant) {
+                    setVisitedPlaceIds((prev) =>
+                        prev.includes(resolvedPlaceId) ? prev : [...prev, resolvedPlaceId]
+                    );
+                }
 
                 updateParticipantLocalPosition(activeParticipantId, resolvedPlaceId);
 
-                const updatedTour = await fetchParticipantTourApi(activeParticipantId);
-                if (updatedTour) setActiveTour(updatedTour);
+                if (isRouteParticipant) {
+                    const updatedTour = await fetchParticipantTourApi(routeParticipantId);
+                    if (routeParticipantIdRef.current !== routeParticipantId) return;
+                    if (updatedTour) setActiveTour(updatedTour);
+                    if (isOffCourseMove && previousTour) {
+                        notifyOffCourseMove(previousTour, updatedTour, resolvedPlaceId);
+                    }
+                }
 
                 const updatedActions = await waitForNewPendingActions(activeParticipantId);
-                setPendingActions(updatedActions);
+                if (activeParticipantIdRef.current === activeParticipantId) setPendingActions(updatedActions);
             } else {
                 updateParticipantLocalPosition(activeParticipantId, '');
             }
@@ -760,18 +846,22 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                 triggerAlert('Position Update', 'No matching place found for the provided coordinates.');
             }
         } catch (error) {
-            triggerAlert('Synchronization Error', 'Position sync failed on backend server.');
+            if (activeParticipantIdRef.current === activeParticipantId) {
+                triggerAlert('Synchronization Error', 'Position sync failed on backend server.');
+            }
         } finally {
             setIsUpdatingPosition(false);
             setLoadingActions(false);
         }
     };
 
+    /**
+     * Saves all draft attributes for the selected place, parsing values and handling individual attribute update failures gracefully.
+     */
     const handleSaveAllAttributes = async () => {
         if (!selectedPlace) return;
         setIsSavingAttributes(true);
         const previousAttributes = {...(selectedPlace.attributes || {})};
-        const wasClosed = isPlaceClosed(selectedPlace);
 
         try {
             const parsedAttributes: Record<string, any> = {};
@@ -796,38 +886,16 @@ export const MapScreen: React.FC<Props> = ({route}) => {
             );
             await Promise.all(updatePromises);
 
-            // 2. Evaluate updated place state
-            const updatedPlaceMock: ExtendedPlace = {
-                ...selectedPlace,
-                attributes: parsedAttributes,
-            };
-            const isNowClosed = isPlaceClosed(updatedPlaceMock);
-            const isNowReopened = wasClosed && !isNowClosed;
-
-            // 3. Optimistic local update
+            // 2. Update local environment state to reflect the new attributes
             setEnvironment((prev) => ({
                 ...prev,
                 places: prev.places.map((p) => (p.id === selectedPlace.id ? {...p, attributes: parsedAttributes} : p)),
             }));
 
-            // Fetch latest participants list to reflect updated context
+            // 3. Refresh participants to ensure any attribute changes affecting them are captured
             const freshParticipants = await refreshParticipantsApi();
             if (freshParticipants && freshParticipants.length > 0) {
                 setParticipants(freshParticipants);
-            }
-
-            // 4. Notify environment change and trigger re-routing if active participant exists
-            if (activeParticipant) {
-                try {
-                    const reRoutedTour = await notifyEnvironmentChangeApi(activeParticipant, selectedPlace.id);
-                    const stepsArray = (reRoutedTour as any)?.steps || (reRoutedTour as any)?.navigationPath;
-
-                    if (reRoutedTour && Array.isArray(stepsArray) && stepsArray.length > 0) {
-                        setActiveTour(reRoutedTour);
-                    }
-                } catch (reRouteErr) {
-                    console.warn('Re-route notification deferred to background polling:', reRouteErr);
-                }
             }
 
             await reloadPendingActions(false);
@@ -841,6 +909,9 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         }
     };
 
+    /**
+     * Calculates and returns a list of places that are directly connected to the current place via edges in the environment graph.
+     */
     const adjacentPlaces = useMemo(() => {
         if (!currentPlace) return [];
         const found = environment.edges
@@ -931,6 +1002,7 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                         participants={participants}
                         showDevices={showDevices}
                         activeParticipantId={activeParticipantId}
+                        routeParticipantId={routeParticipantId}
                         activeTourSteps={combinedMapSteps}
                         targetPlaceIds={activeTour?.targetPlaceIds}
                         isWideLayout={isWideLayout}

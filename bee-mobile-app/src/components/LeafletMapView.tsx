@@ -25,6 +25,7 @@ interface LeafletMapViewProps {
     participants: Participant[];
     showDevices?: boolean;
     activeParticipantId: string;
+    routeParticipantId: string;
     activeTourSteps?: TourStep[];
     targetPlaceIds?: string[]; // Array of target POI place IDs
     isWideLayout?: boolean;
@@ -99,6 +100,7 @@ const generateLeafletHTML = (
     environment: EnvironmentData,
     participants: Participant[],
     activeParticipantId: string,
+    routeParticipantId: string,
     placeCentersById: Map<string, { latitude: number; longitude: number }>,
     activeTourSteps: TourStep[] = [],
     targetPlaceIds: string[] = [],
@@ -133,9 +135,9 @@ const generateLeafletHTML = (
         })
         .filter(Boolean);
 
-    // 3. Find current position index of active participant within the path
-    const activeParticipant = participants.find((p) => p.id === activeParticipantId);
-    const currentPlaceId = activeParticipant?.currentPlaceId;
+    // 3. Find the current place of the route participant and determine the active index in the tour steps
+    const routeParticipant = participants.find((p) => p.id === routeParticipantId);
+    const currentPlaceId = routeParticipant?.currentPlaceId;
     const activeIndex = activeTourSteps.findIndex((step) => step.placeId === currentPlaceId);
 
     // 4. Split tour path into history (passed steps) and remaining path
@@ -520,6 +522,7 @@ export const LeafletMapView: React.FC<LeafletMapViewProps> = ({
                                                                   participants,
                                                                   showDevices = false,
                                                                   activeParticipantId,
+                                                                  routeParticipantId,
                                                                   activeTourSteps = [],
                                                                   targetPlaceIds = [],
                                                                   isWideLayout = false,
@@ -563,6 +566,7 @@ export const LeafletMapView: React.FC<LeafletMapViewProps> = ({
             processActive: participant.processActive,
         })),
         activeParticipantId,
+        routeParticipantId,
         activeTourSteps,
         targetPlaceIds,
         showDevices,
@@ -572,6 +576,7 @@ export const LeafletMapView: React.FC<LeafletMapViewProps> = ({
             environment,
             participants,
             activeParticipantId,
+            routeParticipantId,
             placeCentersById,
             activeTourSteps,
             targetPlaceIds,

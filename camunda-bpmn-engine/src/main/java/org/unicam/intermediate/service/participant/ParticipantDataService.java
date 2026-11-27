@@ -23,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 /**
- * Service for managing participant data independently from environment.json.
+ * Service for managing participant data independently of environment.json.
  * Currently loads static participant data at initialization.
  */
 @Service
@@ -178,7 +178,7 @@ public class ParticipantDataService {
     /**
      * Updates or adds attributes for a specific participant.
      */
-    public void updateParticipantAttributes(String id, Map<String, Object> newAttributes) {
+    public synchronized void updateParticipantAttributes(String id, Map<String, Object> newAttributes) {
         if (id == null || newAttributes == null) {
             return;
         }
@@ -280,6 +280,17 @@ public class ParticipantDataService {
      * - If it already exists, its attributes and fields are merged without overwriting with null.
      */
     public synchronized int mergeParticipants(List<Participant> participants, String source) {
+        return mergeParticipants(participants, source, false);
+    }
+
+    /**
+     * Adds BPMN definition values without replacing attributes already set at runtime.
+     */
+    public synchronized void mergeParticipantDefaults(List<Participant> participants, String source) {
+        mergeParticipants(participants, source, true);
+    }
+
+    private int mergeParticipants(List<Participant> participants, String source, boolean defaultsOnly) {
         if (participants == null || participants.isEmpty()) {
             log.info("[ParticipantDataService] No participants to merge from source '{}'", source);
             return 0;
@@ -298,7 +309,7 @@ public class ParticipantDataService {
                 participantsMap.put(participant.getId(), participant);
                 addedCount++;
             } else {
-                enrichParticipant(existing, participant);
+                enrichParticipant(existing, participant, defaultsOnly);
                 updatedCount++;
             }
         }
@@ -310,9 +321,9 @@ public class ParticipantDataService {
     /**
      * Enriches the target participant with non-null and non-blank fields from the source participant.
      * This method does not overwrite existing fields in the target with null or blank values from the
-     * source. It also merges attributes, ensuring that existing attributes are preserved and new ones are added.
+     * source. Attribute conflicts are resolved according to whether the source contains defaults.
      */
-    private void enrichParticipant(Participant target, Participant source) {
+    private void enrichParticipant(Participant target, Participant source, boolean defaultsOnly) {
         if (source.getName() != null && !source.getName().isBlank()) {
             target.setName(source.getName());
         }
@@ -323,7 +334,11 @@ public class ParticipantDataService {
             if (target.getAttributes() == null) {
                 target.setAttributes(new HashMap<>());
             }
-            target.getAttributes().putAll(source.getAttributes());
+            if (defaultsOnly) {
+                source.getAttributes().forEach(target.getAttributes()::putIfAbsent);
+            } else {
+                target.getAttributes().putAll(source.getAttributes());
+            }
         }
     }
 }

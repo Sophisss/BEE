@@ -125,8 +125,7 @@ public class ParticipantService {
             }
 
             // 4. Trace the process that contains this task
-            if (taskElement instanceof FlowNode) {
-                FlowNode flowNode = (FlowNode) taskElement;
+            if (taskElement instanceof FlowNode flowNode) {
 
                 // Get the subprocess or parent process
                 BaseElement container = (BaseElement) flowNode.getParentElement();
@@ -134,7 +133,7 @@ public class ParticipantService {
                     container = (BaseElement) container.getParentElement();
                 }
 
-                if (container instanceof Process) {
+                if (container != null) {
                     Process process = (Process) container;
 
                     // 5. Find the participant that references this process
@@ -235,7 +234,7 @@ public class ParticipantService {
                 }
 
                 String participantName = participant.getName();
-                if (participantName != null && participantReference.equalsIgnoreCase(participantName)) {
+                if (participantReference.equalsIgnoreCase(participantName)) {
                     return participant.getId();
                 }
             }
@@ -319,7 +318,7 @@ public class ParticipantService {
             }
 
             if (!pojoListToPush.isEmpty() && participantDataService != null) {
-                participantDataService.mergeParticipants(pojoListToPush, "BPMN-Execution-Start");
+                participantDataService.mergeParticipantDefaults(pojoListToPush, "BPMN-Execution-Start");
                 log.info("[ParticipantService] Successfully pushed {} participants with attributes to ParticipantDataService",
                         pojoListToPush.size());
             }

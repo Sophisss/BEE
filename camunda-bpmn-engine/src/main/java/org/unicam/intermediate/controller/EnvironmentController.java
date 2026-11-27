@@ -176,7 +176,6 @@ public class EnvironmentController {
 
     /**
      * Retrieves the list of all participants, merging their local attributes with any attributes stored in the Camunda process variables.
-     *
      * @return A ResponseEntity containing the list of participants or an error message if an error occurs.
      */
     @GetMapping("/participants")
@@ -190,10 +189,12 @@ public class EnvironmentController {
                 if (p.getAttributes() == null) {
                     p.setAttributes(new LinkedHashMap<>());
                 }
+
                 String deviceType = deviceTypes.get(p.getId());
                 if (deviceType != null) {
                     p.getAttributes().putIfAbsent("type", deviceType);
                 }
+
                 p.setProcessActive(activeParticipantIds.contains(p.getId()));
                 if (!p.isPositionFixed()) {
                     if (deviceInstanceService.isConfiguredFixedParticipant(p.getId())) {
@@ -299,17 +300,10 @@ public class EnvironmentController {
             }
 
             List<String> boundPartners = boundParticipantsMonitor.getBoundPartners(id);
-            TourResponse calculatedTour;
-
-            // If the participant is bound to others, calculate the tour based on the first bound partner,
-            // otherwise calculate the tour based on the participant itself
-            if (!boundPartners.isEmpty()) {
-                String guideId = boundPartners.get(0);
-                Participant guide = participantDataService.getParticipant(guideId).orElse(participant);
-                calculatedTour = participantTourService.calculateTour(guide);
-            } else {
-                calculatedTour = participantTourService.calculateTour(participant);
-            }
+            Participant tourParticipant = boundPartners.isEmpty()
+                    ? participant
+                    : participantDataService.getParticipant(boundPartners.get(0)).orElse(participant);
+            TourResponse calculatedTour = participantTourService.calculateTour(tourParticipant);
 
             String targetId = (calculatedTour != null && calculatedTour.getTargetPlaceIds() != null && !calculatedTour.getTargetPlaceIds().isEmpty())
                     ? calculatedTour.getTargetPlaceIds().get(0)
@@ -386,6 +380,12 @@ public class EnvironmentController {
 
     }
 
+    /**
+     * Adds pending actions to the destination list, ensuring that each action has the specified type.
+     * @param destination The list to which the pending actions will be added.
+     * @param actions The list of pending actions to be added.
+     * @param type The type to be assigned to each action if not already present.
+     */
     private void addPendingActions(List<Map<String, String>> destination,
                                    List<Map<String, String>> actions,
                                    String type) {
@@ -414,10 +414,11 @@ public class EnvironmentController {
 
             Participant p = participant.get();
 
-            // 1. Identify the active Process Instance associated with the current participant
+            // Identify the active Process Instance associated with the current participant
             Task activeTask = findActiveUserTaskForParticipant(id);
             String processInstanceId = activeTask != null ? activeTask.getProcessInstanceId() : null;
 
+            // If no active task is found, attempt to find the process instance by participant ID
             if (processInstanceId == null) {
                 processInstanceId = runtimeService.createProcessInstanceQuery()
                         .active()
@@ -429,49 +430,10 @@ public class EnvironmentController {
                         .orElse(null);
             }
 
-            TourResponse tour;
-            if (processInstanceId != null) {
-                tour = participantTourService.calculateAndSyncTour(p, processInstanceId);
-            } else {
-                tour = participantTourService.calculateTour(p);
-            }
-
-            // 2. If the primary tour is empty, attempt to resolve a shared tour from other participants in the same process context
-            if (isTourEmpty(tour)) {
-                Set<String> candidateIds = new LinkedHashSet<>();
-
-                if (processInstanceId != null) {
-                    List<Task> processTasks = taskService.createTaskQuery()
-                            .processInstanceId(processInstanceId)
-                            .list();
-                    for (Task task : processTasks) {
-                        String resolvedId = participantService.resolveParticipantForTask(task);
-                        if (resolvedId != null && !resolvedId.equals(id)) {
-                            candidateIds.add(resolvedId);
-                        }
-                    }
-                }
-
-                for (Participant otherP : participantDataService.getParticipants()) {
-                    if (!otherP.getId().equals(id)) {
-                        candidateIds.add(otherP.getId());
-                    }
-                }
-
-                for (String candidateId : candidateIds) {
-                    Optional<Participant> candidateOpt = participantDataService.getParticipant(candidateId);
-                    if (candidateOpt.isPresent()) {
-                        TourResponse candidateTour = processInstanceId != null
-                                ? participantTourService.calculateAndSyncTour(candidateOpt.get(), processInstanceId)
-                                : participantTourService.calculateTour(candidateOpt.get());
-
-                        if (!isTourEmpty(candidateTour)) {
-                            tour = candidateTour;
-                            break;
-                        }
-                    }
-                }
-            }
+            // Calculate the tour based on whether a process instance is found
+            TourResponse tour = processInstanceId != null
+                    ? participantTourService.calculateAndSyncTour(p, processInstanceId)
+                    : participantTourService.calculateTour(p);
 
             return ResponseEntity.ok(Response.ok(tour));
         } catch (Exception e) {
@@ -766,15 +728,10 @@ public class EnvironmentController {
         // 2. If a process instance is found, calculate and synchronize the tour for the participant
         if (processInstanceId != null) {
             TourResponse synchronizedTour = participantTourService.calculateAndSyncTour(participantOpt.get(), processInstanceId);
-            List<String> orderedTargets = synchronizedTour != null
-                    ? synchronizedTour.getTargetPlaceIds()
-                    : null;
+            List<String> orderedTargets = synchronizedTour != null ? synchronizedTour.getTargetPlaceIds() : null;
             if (orderedTargets != null && !orderedTargets.isEmpty()) {
                 movementTaskRegistry.updateDestinationFromTour(participantId, orderedTargets.get(0));
-
-                // 3. If the participant is bound to others, update their destinations as well
-                List<String> boundPartners = boundParticipantsMonitor.getBoundPartners(participantId);
-                for (String partnerId : boundPartners) {
+                for (String partnerId : boundParticipantsMonitor.getBoundPartners(participantId)) {
                     movementTaskRegistry.updateDestinationFromTour(partnerId, orderedTargets.get(0));
                 }
             }
@@ -823,19 +780,6 @@ public class EnvironmentController {
         }
 
         return task;
-    }
-
-    /**
-     * Private helper method to check if a tour is empty, meaning it has no target places and no navigation path.
-     *
-     * @param tour The tour to check.
-     * @return true if the tour is empty, false otherwise.
-     */
-    private boolean isTourEmpty(TourResponse tour) {
-        if (tour == null) return true;
-        boolean noTargets = tour.getTargetPlaceIds() == null || tour.getTargetPlaceIds().isEmpty();
-        boolean noPath = tour.getNavigationPath() == null || tour.getNavigationPath().isEmpty();
-        return noTargets && noPath;
     }
 
     /**

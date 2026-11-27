@@ -190,7 +190,7 @@ public class ProcessVariableService {
             Object updatedValue = objectMapper.treeToValue(root, Object.class);
             setVariable(processInstanceId, variableName, updatedValue);
 
-            log.info("Set nested field '{}.{}' in process instance {}", variableName, fieldPath, processInstanceId);
+            log.warn("Set nested field '{}.{}' in process instance {}", variableName, fieldPath, processInstanceId);
         } catch (Exception e) {
             log.error("Failed to set nested field '{}.{}' in process instance {}",
                     variableName, fieldPath, processInstanceId, e);
@@ -325,9 +325,7 @@ public class ProcessVariableService {
             node = traverseSegment(node, segment);
         }
 
-        if (node == null || node.isNull()) {
-            return null;
-        }
+        if (node == null || node.isNull()) return null;
 
         try {
             if (node.isObject()) {
@@ -357,7 +355,6 @@ public class ProcessVariableService {
         }
 
         if (segment.contains("[")) {
-            // Handle array access: "field[index]"
             String fieldName = segment.substring(0, segment.indexOf('['));
             String indexStr = segment.substring(segment.indexOf('[') + 1, segment.indexOf(']'));
 

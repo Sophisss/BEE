@@ -73,21 +73,16 @@ public class ParticipantTourService {
                 if (!orderedTargets.isEmpty()) {
                     String nextDestination = orderedTargets.get(0);
                     movementTaskRegistry.updateDestinationFromTour(participant.getId(), nextDestination);
-                }
-
-                List<String> boundPartners = boundParticipantsMonitor.getBoundPartners(participant.getId());
-                for (String partnerId : boundPartners) {
-                    if (!orderedTargets.isEmpty()) {
-                        movementTaskRegistry.updateDestinationFromTour(partnerId, orderedTargets.get(0));
-                    }
-
-                    String partnerProcessInstanceId = findProcessInstanceIdForParticipant(partnerId);
-                    if (partnerProcessInstanceId != null) {
-                        syncProcessVariables(partnerProcessInstanceId, orderedTargets, navigationPath);
+                    for (String partnerId : boundParticipantsMonitor.getBoundPartners(participant.getId())) {
+                        movementTaskRegistry.updateDestinationFromTour(partnerId, nextDestination);
+                        String partnerProcessInstanceId = findProcessInstanceIdForParticipant(partnerId);
+                        if (partnerProcessInstanceId != null) {
+                            syncProcessVariables(partnerProcessInstanceId, orderedTargets, navigationPath);
+                        }
                     }
                 }
             } catch (Exception e) {
-                log.warn("[TOUR_SERVICE] Could not sync targetPlaceIds/navigationPath to process instances: {}", e.getMessage());
+                log.warn("[TOUR_SERVICE] Could not sync targetPlaceIds/navigationPath to process instance: {}", e.getMessage());
             }
         }
 
@@ -163,6 +158,11 @@ public class ParticipantTourService {
                 || normalized.contains("path") || normalized.contains("navigation");
     }
 
+    /**
+     * Determines if a given key name corresponds to target place IDs or related fields.
+     * @param key the variable name to evaluate
+     * @return true if the key is recognized as a target place identifier, false otherwise
+     */
     private boolean isTargetPlacesKey(String key) {
         if (key == null || key.isBlank()) return false;
         String normalized = key.toLowerCase().replaceAll("[_-]", "");
@@ -171,6 +171,11 @@ public class ParticipantTourService {
                 || normalized.equals("destinations") || normalized.equals("targets");
     }
 
+    /**
+     * Determines if a given key name corresponds to navigation path or related fields.
+     * @param key the variable name to evaluate
+     * @return true if the key is recognized as a navigation path identifier, false otherwise
+     */
     private boolean isNavigationPathKey(String key) {
         if (key == null || key.isBlank()) return false;
         String normalized = key.toLowerCase().replaceAll("[_-]", "");
@@ -179,6 +184,12 @@ public class ParticipantTourService {
                 || normalized.equals("navigation");
     }
 
+    /**
+     * Finds the active process instance ID associated with a given participant ID.
+     * It checks for process variables, business keys, and binding task executions to resolve the instance
+     * @param participantId the participant identifier to search for
+     * @return the process instance ID if found, or null if not found
+     */
     private String findProcessInstanceIdForParticipant(String participantId) {
         if (participantId == null || participantId.isBlank()) {
             return null;
@@ -217,28 +228,22 @@ public class ParticipantTourService {
             return instanceId;
         }
 
-        if (taskService != null) {
-            org.camunda.bpm.engine.task.Task activeTask = taskService.createTaskQuery()
-                    .taskAssignee(participantId)
+        org.camunda.bpm.engine.task.Task activeTask = taskService.createTaskQuery()
+                .taskAssignee(participantId)
+                .active()
+                .singleResult();
+
+        if (activeTask == null) {
+            List<org.camunda.bpm.engine.task.Task> tasksWithVar = taskService.createTaskQuery()
+                    .processVariableValueEquals("participantId", participantId)
                     .active()
-                    .singleResult();
-
-            if (activeTask == null) {
-                List<org.camunda.bpm.engine.task.Task> tasksWithVar = taskService.createTaskQuery()
-                        .processVariableValueEquals("participantId", participantId)
-                        .active()
-                        .list();
-                if (!tasksWithVar.isEmpty()) {
-                    activeTask = tasksWithVar.get(0);
-                }
-            }
-
-            if (activeTask != null) {
-                return activeTask.getProcessInstanceId();
+                    .list();
+            if (!tasksWithVar.isEmpty()) {
+                activeTask = tasksWithVar.get(0);
             }
         }
 
-        return null;
+        return activeTask != null ? activeTask.getProcessInstanceId() : null;
     }
 
     /**
@@ -342,6 +347,13 @@ public class ParticipantTourService {
         return calculateTour(participant);
     }
 
+    /**
+     * Checks if a physical place matches the participant's preferences based on attribute values and preference domains.
+     * @param place the physical place to evaluate
+     * @param participantPreferences the list of participant's preference strings
+     * @param preferenceDomains the mapping of attribute keys to their possible values for preference matching
+     * @return true if the place matches the participant's preferences, false otherwise
+     */
     private boolean matchesParticipantPreferences(PhysicalPlace place,
                                                   List<String> participantPreferences,
                                                   Map<String, Set<String>> preferenceDomains) {
@@ -409,6 +421,7 @@ public class ParticipantTourService {
             return false;
         }
 
+        // Normalize place attribute values for comparison
         Set<String> placeValues = place.getAttributes().values().stream()
                 .filter(Objects::nonNull)
                 .flatMap(value -> toStringList(value).stream())
@@ -427,16 +440,24 @@ public class ParticipantTourService {
                         .allMatch(placeValues::contains));
     }
 
+    /**
+     * Builds a mapping of attribute keys to their possible values across all physical places.
+     * This is used to determine which attributes are relevant for participant preferences.
+     * @param places list of available physical places
+     * @return mapping of attribute keys to sets of normalized values
+     */
     private Map<String, Set<String>> buildPreferenceDomains(List<PhysicalPlace> places) {
         Map<String, Set<String>> domains = new LinkedHashMap<>();
         for (PhysicalPlace place : places) {
             if (place == null || place.getAttributes() == null) {
                 continue;
             }
+
             place.getAttributes().forEach((key, value) -> {
                 if (key == null || value == null) {
                     return;
                 }
+
                 Set<String> normalizedValues = toStringList(value).stream()
                         .map(String::trim)
                         .map(String::toLowerCase)
@@ -559,17 +580,26 @@ public class ParticipantTourService {
         return false;
     }
 
+    /**
+     * Builds the navigation path and dynamically orders the target places based on the shortest reachable path.
+     * @param currentPlaceId the participant's current location ID
+     * @param targetPlaceIds list of target physical place IDs to visit
+     * @param adjacency graph representation of the environment
+     * @return {@link TourPathResult} containing the ordered target IDs and the full navigation path
+     */
     private TourPathResult buildNavigationPathAndOrder(String currentPlaceId, List<String> targetPlaceIds, Map<String, Set<String>> adjacency) {
         List<String> fullPath = new ArrayList<>();
         List<String> orderedTargets = new ArrayList<>();
 
         fullPath.add(currentPlaceId);
 
+        // Start from the current location and iteratively find the nearest unvisited target
         String currentNode = currentPlaceId;
         List<String> remainingTargets = new ArrayList<>(targetPlaceIds.stream()
                 .filter(id -> !currentPlaceId.equals(id))
                 .toList());
 
+        // Iteratively find the nearest target and build the path
         while (!remainingTargets.isEmpty()) {
             List<String> bestPath = List.of();
             int nextTargetIndex = -1;
@@ -591,6 +621,7 @@ public class ParticipantTourService {
             String visitedTarget = remainingTargets.get(nextTargetIndex);
             orderedTargets.add(visitedTarget);
 
+            // Update the current node to the recently visited target
             currentNode = visitedTarget;
             remainingTargets.remove(nextTargetIndex);
         }
@@ -640,8 +671,7 @@ public class ParticipantTourService {
     }
 
     /**
-     * Helper to extract string list values from map attributes using prioritized candidate keys.
-     *
+     * Extracts a list of strings from the provided attribute map by evaluating multiple candidate keys in order.
      * @param attributes attribute map
      * @param keys       candidate key names in order of evaluation
      * @return extracted list of strings
@@ -662,11 +692,19 @@ public class ParticipantTourService {
         return List.of();
     }
 
+    /**
+     * Extracts preference groups from the participant's attributes, allowing for multiple candidate keys.
+     * Each group is represented as a list of strings, and the method returns a list of these groups.
+     * @param attributes participant attributes map
+     * @param keys candidate keys to check for preference groups
+     * @return list of preference groups, where each group is a list of strings
+     */
     private List<List<String>> extractPreferenceGroups(Map<String, Object> attributes, String... keys) {
         if (attributes == null || keys == null) {
             return List.of();
         }
 
+        // Iterate through candidate keys to find the first valid preference group structure
         for (String key : keys) {
             Object rawValue = attributes.get(key);
             if (!(rawValue instanceof List<?> list)
@@ -693,8 +731,7 @@ public class ParticipantTourService {
     }
 
     /**
-     * Coerces arbitrary object representations into a clean String list.
-     *
+     * Transforms a raw object into a sanitized list of strings, handling various input types including List, Map, Iterable, and String.
      * @param rawValue raw object to transform
      * @return sanitized list of string items
      */
@@ -703,6 +740,7 @@ public class ParticipantTourService {
             return List.of();
         }
 
+        // Handle List input
         if (rawValue instanceof List<?> list) {
             return list.stream()
                     .filter(Objects::nonNull)
@@ -712,6 +750,7 @@ public class ParticipantTourService {
                     .toList();
         }
 
+        // Handle Map input by extracting keys
         if (rawValue instanceof Map<?, ?> map) {
             return map.keySet().stream()
                     .filter(Objects::nonNull)
@@ -721,6 +760,7 @@ public class ParticipantTourService {
                     .toList();
         }
 
+        // Handle Iterable input (e.g., Set) by converting to List
         if (rawValue instanceof Iterable<?> iterable) {
             List<String> values = new ArrayList<>();
             for (Object value : iterable) {
@@ -734,6 +774,7 @@ public class ParticipantTourService {
             return values;
         }
 
+        // Handle String input by splitting on commas and sanitizing
         if (rawValue instanceof String str) {
             String trimmed = str.replaceAll("[\\[\\]\"']", "").trim();
             if (trimmed.isBlank()) {
@@ -753,6 +794,10 @@ public class ParticipantTourService {
         return List.of();
     }
 
+    /**
+     * Creates an empty TourResponse with no preference groups or other data.
+     * @return empty TourResponse
+     */
     private TourResponse emptyTour() {
         return new TourResponse(
                 List.of(),
