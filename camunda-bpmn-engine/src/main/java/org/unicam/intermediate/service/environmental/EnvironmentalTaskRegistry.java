@@ -18,6 +18,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.unicam.intermediate.models.dto.TourResponse;
 import org.unicam.intermediate.models.dto.websocket.GpsResponse;
+import org.unicam.intermediate.models.pojo.Participant;
 import org.unicam.intermediate.models.pojo.PhysicalPlace;
 import org.unicam.intermediate.models.record.EnvironmentalTaskInfo;
 import org.unicam.intermediate.service.ProcessVariableService;
@@ -45,12 +46,8 @@ public class EnvironmentalTaskRegistry {
     private static final Pattern GUARD_PATTERN = Pattern.compile(
             "^(.+?)\\.([A-Za-z0-9_-]+)\\s*(==|!=|>=|<=|>|<)\\s*(.+)$"
     );
-    private static final Pattern FOR_ALL_ZONE_ASSIGNMENT_PATTERN = Pattern.compile(
-            "^for\\s+all\\s+([A-Za-z0-9_]+)\\s+in\\s*\\(\\s*myPlace\\(\\)\\.zone\\s*\\)\\s*,?\\s*then\\s+\\1\\.([A-Za-z0-9_-]+)\\s*=\\s*([^;]+)(?:;\\s*(.+))?$",
-            Pattern.CASE_INSENSITIVE
-    );
-    private static final Pattern FOR_ALL_LOGICAL_PLACE_ASSIGNMENT_PATTERN = Pattern.compile(
-            "^for\\s+all\\s+([A-Za-z0-9_]+)\\s+in\\s*\\(\\s*(.+?)\\s*\\)\\s*,?\\s*then\\s+\\1\\.([A-Za-z0-9_-]+)\\s*=\\s*([^;]+)(?:;\\s*(.+))?$",
+    private static final Pattern FOR_ALL_ASSIGNMENT_PATTERN = Pattern.compile(
+            "^for\\s+all\\s+([A-Za-z0-9_]+)\\s+in\\s*\\(\\s*(.+?)\\s*\\)\\s*,?\\s*then\\s+\\1\\.([A-Za-z0-9_-]+)\\s*=\\s*([^;]+)(?:;\\s*(.+)?)?$",
             Pattern.CASE_INSENSITIVE
     );
     private static final Pattern LOGICAL_PLACE_ITEM_ACTION_PATTERN = Pattern.compile(
@@ -352,7 +349,7 @@ public class EnvironmentalTaskRegistry {
                     }
                     continue;
                 }
-                log.error("[EnvironmentalRegistry] Failed to signal execution {} for activity {}: {}",
+                log.error("[EnvironmentalRegistry] Failed to apply action or signal execution {} for activity {}: {}",
                         taskInfo.executionId(), taskInfo.activityId(), e.getMessage(), e);
             }
         }
@@ -376,10 +373,7 @@ public class EnvironmentalTaskRegistry {
         String action = taskInfo.action();
         if (action == null || action.isBlank()) return;
 
-        if (applyForAllZoneAssignment(action, taskInfo)) {
-            return;
-        }
-        if (applyForAllLogicalPlaceAssignment(action, taskInfo)) {
+        if (applyForAllAssignment(action, taskInfo)) {
             return;
         }
 
@@ -410,7 +404,19 @@ public class EnvironmentalTaskRegistry {
 
                 if (targetAttr.contains(".")) {
                     String[] placeAndAttr = targetAttr.split("\\.", 2);
-                    executePlaceAttributeSet(placeAndAttr[0].trim(), placeAndAttr[1].trim(), rawValue, taskInfo.activityId());
+                    String placeReference = placeAndAttr[0].trim();
+                    if (environmentDataService.getPhysicalPlace(placeReference).isEmpty()) {
+                        Object variable = runtimeService.getVariable(taskInfo.executionId(), placeReference);
+                        if (variable instanceof String reference && !reference.isBlank()) {
+                            if (environmentDataService.getPhysicalPlace(reference).isEmpty()) {
+                                throw new IllegalStateException("Cannot resolve physical place '" + reference
+                                        + "' from variable '" + placeReference + "' for activity '"
+                                        + taskInfo.activityId() + "'");
+                            }
+                            placeReference = reference;
+                        }
+                    }
+                    executePlaceAttributeSet(placeReference, placeAndAttr[1].trim(), rawValue, taskInfo.activityId());
                 }
             } else if (stmt.endsWith("--") || stmt.endsWith("++")) {
                 boolean isDecrement = stmt.endsWith("--");
@@ -426,67 +432,33 @@ public class EnvironmentalTaskRegistry {
 
     }
 
-    private boolean applyForAllLogicalPlaceAssignment(String action, EnvironmentalTaskInfo taskInfo) {
-        Matcher matcher = FOR_ALL_LOGICAL_PLACE_ASSIGNMENT_PATTERN.matcher(action.trim());
-        if (!matcher.matches() || matcher.group(2).contains("myPlace().zone")) {
-            return false;
-        }
-
-        Optional<String> logicalPlaceId = environmentDataService.resolveLogicalPlaceId(matcher.group(2).trim());
-        if (logicalPlaceId.isEmpty()) {
-            return false;
-        }
-
-        Object value = parseValue(unquote(matcher.group(4).trim()));
-        environmentDataService.getPhysicalPlaces().stream()
-                .filter(place -> environmentDataService.isPhysicalPlaceInLogicalPlace(
-                        place.getId(), logicalPlaceId.get()))
-                .forEach(place -> {
-                    if (place.getAttributes() != null) {
-                        place.getAttributes().put(matcher.group(3), value);
-                    }
-                });
-        return true;
-    }
-
-    private boolean applyForAllZoneAssignment(String action, EnvironmentalTaskInfo taskInfo) {
-        Matcher matcher = FOR_ALL_ZONE_ASSIGNMENT_PATTERN.matcher(action.trim());
+    private boolean applyForAllAssignment(String action, EnvironmentalTaskInfo taskInfo) {
+        Matcher matcher = FOR_ALL_ASSIGNMENT_PATTERN.matcher(action.trim());
         if (!matcher.matches()) {
             return false;
         }
 
-        String elementVariable = matcher.group(1);
-        String attributeKey = matcher.group(2);
-        String rawValue = unquote(matcher.group(3).trim());
-        String remainingAction = matcher.group(4);
-        Optional<String> participantPosition = participantDataService.getParticipant(taskInfo.participantId())
-                .map(p -> p.getPosition())
-                .filter(position -> position != null && !position.isBlank());
+        String collectionReference = matcher.group(2).trim();
+        String attributeKey = matcher.group(3);
+        String rawValue = unquote(matcher.group(4).trim());
+        String remainingAction = matcher.group(5);
+        String position = participantDataService.getParticipant(taskInfo.participantId())
+                .map(Participant::getPosition).orElse(null);
 
-        if (participantPosition.isEmpty()) {
-            log.warn("[ENVIRONMENTAL] Cannot resolve myPlace().zone for for-all action | activity={} | participant={}",
-                    taskInfo.activityId(), taskInfo.participantId());
-            return true;
-        }
+        List<PhysicalPlace> places = environmentDataService.resolvePhysicalPlaceCollection(
+                collectionReference, position, variable -> runtimeService.getVariable(taskInfo.executionId(), variable))
+                .orElseThrow(() -> new IllegalStateException("Cannot resolve physical place collection '"
+                        + collectionReference + "' for activity '" + taskInfo.activityId() + "'"));
 
-        List<PhysicalPlace> zonePlaces = environmentDataService
-                .getPhysicalPlacesInSameLogicalPlace(participantPosition.get());
-        if (zonePlaces.isEmpty()) {
-            log.warn("[ENVIRONMENTAL] No physical places found in zone for for-all action | activity={} | position={}",
-                    taskInfo.activityId(), participantPosition.get());
-            return true;
-        }
-
-        Object parsedValue = parseValue(rawValue);
-        for (PhysicalPlace place : zonePlaces) {
+        for (PhysicalPlace place : places) {
             if (place.getAttributes() == null) {
-                log.warn("[ENVIRONMENTAL] Skipping place '{}' with no attributes for for-all action | activity={}",
-                        place.getId(), taskInfo.activityId());
-                continue;
+                throw new IllegalStateException("Cannot update collection for activity '" + taskInfo.activityId()
+                        + "': place '" + place.getId() + "' has no attributes");
             }
+        }
+        Object parsedValue = parseValue(rawValue);
+        for (PhysicalPlace place : places) {
             place.getAttributes().put(attributeKey, parsedValue);
-            log.info("[ENVIRONMENTAL] For-all assignment executed | variable={} | place='{}' | {}={} | activity={}",
-                    elementVariable, place.getId(), attributeKey, rawValue, taskInfo.activityId());
         }
         if (remainingAction != null && !remainingAction.isBlank()) {
             EnvironmentalTaskInfo remainingTask = new EnvironmentalTaskInfo(

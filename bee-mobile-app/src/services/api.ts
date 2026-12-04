@@ -242,10 +242,11 @@ export async function refreshPendingActionsApi(participantId: string): Promise<P
     return res.data || [];
 }
 
-export async function completePendingConfirmationApi(participantId: string, taskId: string): Promise<void> {
+export async function completePendingConfirmationApi(participantId: string, taskId: string, selectedValue?: string): Promise<void> {
     await apiCall(
         'POST',
-        `/api/environment/participants/${encodeURIComponent(participantId)}/actions/${encodeURIComponent(taskId)}/complete`
+        `/api/environment/participants/${encodeURIComponent(participantId)}/actions/${encodeURIComponent(taskId)}/complete`,
+        selectedValue === undefined ? undefined : { selectedValue }
     );
 }
 

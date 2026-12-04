@@ -14,7 +14,6 @@ import org.camunda.bpm.model.bpmn.instance.StartEvent;
 import org.camunda.bpm.model.xml.instance.DomElement;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.unicam.intermediate.service.environmental.EnvironmentDataService;
 
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -36,18 +35,15 @@ public class EnvironmentConditionalStartService {
     private final RepositoryService repositoryService;
     private final RuntimeService runtimeService;
     private final SequenceFlowGuardEvaluator sequenceFlowGuardEvaluator;
-    private final EnvironmentDataService environmentDataService;
 
     private final Map<String, Boolean> lastSatisfiedByStartKey = new ConcurrentHashMap<>();
 
     public EnvironmentConditionalStartService(RepositoryService repositoryService,
                                               RuntimeService runtimeService,
-                                              SequenceFlowGuardEvaluator sequenceFlowGuardEvaluator,
-                                              EnvironmentDataService environmentDataService) {
+                                              SequenceFlowGuardEvaluator sequenceFlowGuardEvaluator) {
         this.repositoryService = repositoryService;
         this.runtimeService = runtimeService;
         this.sequenceFlowGuardEvaluator = sequenceFlowGuardEvaluator;
-        this.environmentDataService = environmentDataService;
     }
 
     @Scheduled(fixedRate = 2000)
@@ -76,14 +72,6 @@ public class EnvironmentConditionalStartService {
             String guardExpression = extractGuard(startEvent.getExtensionElements());
             if (guardExpression == null || guardExpression.isBlank()) {
                 continue;
-            }
-
-            if (isEmptyBreachedArtworksGuard(guardExpression)) {
-                int breachedCount = environmentDataService.countPhysicalPlacesInLogicalPlace("Breached Artworks");
-                if (breachedCount == 0) {
-                    lastSatisfiedByStartKey.put(definition.getId() + ":" + startEvent.getId(), false);
-                    continue;
-                }
             }
 
             String startKey = definition.getId() + ":" + startEvent.getId();
@@ -154,12 +142,6 @@ public class EnvironmentConditionalStartService {
             startConditionalProcess(definition, startEvent, guardExpression,
                     DEFAULT_CONDITIONAL_START_BUSINESS_KEY);
         }
-    }
-
-    private boolean isEmptyBreachedArtworksGuard(String guardExpression) {
-        return guardExpression.trim().matches(
-                "(?i)Breached\\s+Artworks\\.count\\s*>\\s*0"
-        );
     }
 
     private String extractGuard(ExtensionElements extensionElements) {

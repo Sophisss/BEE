@@ -222,6 +222,8 @@ export const MapScreen: React.FC<Props> = ({route}) => {
     // --- REFS FOR POLLING & TRACKING ---
     const lastManualMoveTimeRef = useRef<number>(0);
     const positionRevisionRef = useRef(0);
+    const attributeRevisionRef = useRef(0);
+    const isSavingAttributesRef = useRef(false);
     const isSwitchingParticipantRef = useRef<boolean>(false);
     const lastPositionRef = useRef<string | undefined>(undefined);
     const unavailablePlacesRef = useRef<Set<string> | null>(null);
@@ -325,6 +327,7 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         let isMounted = true;
 
         const loadInitialScreenData = async () => {
+            const attributeRevision = attributeRevisionRef.current;
             try {
                 const [ppData, edgesData, rawLpData] = await Promise.all([
                     fetchPhysicalPlacesApi(),
@@ -332,7 +335,7 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                     fetchLogicalPlacesApi(),
                 ]);
 
-                if (!isMounted) return;
+                if (!isMounted || attributeRevision !== attributeRevisionRef.current) return;
 
                 setEnvironment({
                     places: ppData && ppData.length > 0 ? ppData : [],
@@ -496,14 +499,15 @@ export const MapScreen: React.FC<Props> = ({route}) => {
     /**
      * Handles the confirmation of a pending action for the active participant.
      * @param taskId The ID of the pending action to confirm.
+     * @param selectedValue The value selected by the participant for the pending action.
      */
-    const handleConfirmAction = async (taskId: string) => {
+    const handleConfirmAction = async (taskId: string, selectedValue?: string) => {
         if (!activeParticipantId || completingActionId) return;
         const participantId = activeParticipantId;
         setCompletingActionId(taskId);
         setActionError(null);
         try {
-            await completePendingConfirmationApi(participantId, taskId);
+            await completePendingConfirmationApi(participantId, taskId, selectedValue);
             if (activeParticipantIdRef.current === participantId) {
                 await reloadPendingActions(false);
             }
@@ -537,9 +541,10 @@ export const MapScreen: React.FC<Props> = ({route}) => {
         let cancelled = false;
         let fetching = false;
         const fetchEnvironmentData = async () => {
-            if (fetching || isSwitchingParticipantRef.current) return;
+            if (fetching || isSwitchingParticipantRef.current || isSavingAttributesRef.current) return;
             fetching = true;
             const positionRevision = positionRevisionRef.current;
+            const attributeRevision = attributeRevisionRef.current;
             try {
                 const [ppData, edgesData, rawLpData, participantsList] = await Promise.all([
                     fetchPhysicalPlacesApi(),
@@ -547,7 +552,8 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                     fetchLogicalPlacesApi(),
                     refreshParticipantsApi(),
                 ]);
-                if (cancelled || positionRevision !== positionRevisionRef.current) return;
+                if (cancelled || positionRevision !== positionRevisionRef.current
+                    || attributeRevision !== attributeRevisionRef.current) return;
 
                 setEnvironment((prev) => ({
                     ...prev,
@@ -584,7 +590,8 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                 }
 
                 await reloadPendingActions(false);
-                if (cancelled || positionRevision !== positionRevisionRef.current || !routeParticipantId) return;
+                if (cancelled || positionRevision !== positionRevisionRef.current
+                    || attributeRevision !== attributeRevisionRef.current || !routeParticipantId) return;
 
                 const freshParticipant = participantsList?.find((p) => p.id === routeParticipantId);
                 const freshPos = isRecentlyMoved ? lastPositionRef.current : freshParticipant?.currentPlaceId;
@@ -592,7 +599,8 @@ export const MapScreen: React.FC<Props> = ({route}) => {
                     ppData.filter((p: Place) => isPlaceClosed(p)).map((p: Place) => p.id)
                 );
                 const updatedTour = await fetchParticipantTourApi(routeParticipantId);
-                if (cancelled || positionRevision !== positionRevisionRef.current) return;
+                if (cancelled || positionRevision !== positionRevisionRef.current
+                    || attributeRevision !== attributeRevisionRef.current) return;
                 const previousTour = activeTourRef.current;
                 const update = getTourUpdate(
                     previousTour, updatedTour, lastPositionRef.current, freshPos,
@@ -902,6 +910,9 @@ export const MapScreen: React.FC<Props> = ({route}) => {
             return;
         }
 
+        if (isSavingAttributesRef.current) return;
+        isSavingAttributesRef.current = true;
+        attributeRevisionRef.current += 1;
         setIsSavingAttributes(true);
         try {
             const results = await Promise.allSettled(
@@ -927,6 +938,15 @@ export const MapScreen: React.FC<Props> = ({route}) => {
             } catch (error) {
                 refreshFailed = true;
                 console.warn('Failed to refresh place attributes after saving:', error);
+                const savedAttributes = Object.fromEntries(
+                    entries.filter((_, index) => results[index].status === 'fulfilled')
+                );
+                setEnvironment((prev) => ({
+                    ...prev,
+                    places: prev.places.map((place) => place.id === placeId
+                        ? {...place, attributes: {...place.attributes, ...savedAttributes}}
+                        : place),
+                }));
             }
 
             if (selectedPlaceRef.current === placeId) {
@@ -945,6 +965,7 @@ export const MapScreen: React.FC<Props> = ({route}) => {
             triggerAlert('Update Failed',
                 `Could not save attributes for ${selectedPlace.name || placeId}. Check the current values before retrying.`);
         } finally {
+            isSavingAttributesRef.current = false;
             setIsSavingAttributes(false);
         }
     };

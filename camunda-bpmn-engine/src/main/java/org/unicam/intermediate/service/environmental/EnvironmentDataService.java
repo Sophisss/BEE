@@ -29,7 +29,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import com.fasterxml.jackson.databind.JsonNode;
 
 @Service
@@ -38,9 +40,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 @Scope("singleton")
 public class EnvironmentDataService {
 
-    private static final String BREACHED_ARTWORKS_LOGICAL_PLACE = "Breached Artworks";
-
-    private final Set<String> reportedAmbiguousZones = ConcurrentHashMap.newKeySet();
+    private static final Pattern PLACE_COLLECTION_ATTRIBUTE = Pattern.compile(
+            "^(myPlace\\(\\)|[A-Za-z_][A-Za-z0-9_-]*)\\.([A-Za-z_][A-Za-z0-9_-]*)$",
+            Pattern.CASE_INSENSITIVE);
     private final RepositoryService repositoryService;
     private final ObjectMapper objectMapper;
     private final ExternalAttributeRefreshService externalAttributeRefreshService;
@@ -85,10 +87,7 @@ public class EnvironmentDataService {
      * winding-number algorithm. Places without coordinates are skipped.
      */
     public Optional<PhysicalPlace> resolvePhysicalPlaceByCoordinates(double latitude, double longitude) {
-        return getPhysicalPlaces().stream()
-                .filter(p -> p.getLocationArea() != null)
-                .filter(p -> p.getLocationArea().contains(latitude, longitude))
-                .findFirst();
+        return findPhysicalPlaceContainingLocation(latitude, longitude);
     }
 
     /**
@@ -146,79 +145,47 @@ public class EnvironmentDataService {
         return data != null && data.getLogicalPlaces() != null ? data.getLogicalPlaces() : List.of();
     }
 
-    private record ZoneCandidate(LogicalPlace logicalPlace, List<PhysicalPlace> members, boolean spatial) {}
-
     /**
-     * Resolves a physical place's logical zone, including condition-based groups.
-     * An entrance or sensor outside the group can resolve it through an adjacent place.
+     * Resolves a logical place or an attribute referencing a logical place.
+     * An unresolved reference is distinct from an empty logical place.
      */
-    public List<PhysicalPlace> getPhysicalPlacesInSameLogicalPlace(String physicalPlaceReference) {
-        Optional<String> physicalPlaceId = resolvePhysicalPlaceId(physicalPlaceReference);
-        if (physicalPlaceId.isEmpty()) {
-            return List.of();
+    public Optional<List<PhysicalPlace>> resolvePhysicalPlaceCollection(
+            String expression, String currentPosition, Function<String, Object> variables) {
+        if (expression == null || expression.isBlank()) {
+            return Optional.empty();
+        }
+        String reference = expression.trim();
+        Optional<String> logicalPlaceId = resolveLogicalPlaceId(reference);
+        if (logicalPlaceId.isPresent()) {
+            return Optional.of(physicalPlacesInLogicalPlace(logicalPlaceId.get()));
         }
 
-        List<ZoneCandidate> candidates = getLogicalPlaces().stream()
-                .map(logicalPlace -> {
-                    List<PhysicalPlace> members;
-                    if (logicalPlace.getContains() != null) {
-                        members = logicalPlace.getContains().stream()
-                                .map(this::getPhysicalPlace)
-                                .flatMap(Optional::stream)
-                                .toList();
-                    } else {
-                        members = getPhysicalPlaces().stream()
-                                .filter(place -> isPhysicalPlaceInLogicalPlace(place.getId(), logicalPlace.getId()))
-                                .toList();
-                    }
-
-                    boolean spatial = logicalPlace.getContains() != null
-                            || (logicalPlace.getConditions() != null
-                            && logicalPlace.getConditions().stream().anyMatch(condition ->
-                                    condition != null && "zone".equalsIgnoreCase(condition.getAttribute())));
-                    return new ZoneCandidate(logicalPlace, members, spatial);
-                })
-                .filter(candidate -> !candidate.members().isEmpty())
-                .toList();
-
-        for (boolean spatial : new boolean[]{true, false}) {
-            for (boolean adjacent : new boolean[]{false, true}) {
-                List<ZoneCandidate> matches = candidates.stream()
-                        .filter(candidate -> candidate.spatial() == spatial)
-                        .filter(candidate -> adjacent
-                                ? getEdges().stream().anyMatch(edge -> isAdjacent(edge, physicalPlaceId.get(),
-                                        candidate.members().stream().map(PhysicalPlace::getId).toList()))
-                                : candidate.members().stream().anyMatch(place -> physicalPlaceId.get().equals(place.getId())))
-                        .toList();
-                if (matches.size() == 1) {
-                    return matches.get(0).members();
-                }
-                if (matches.size() > 1) {
-                    List<String> logicalPlaceNames = matches.stream()
-                            .map(candidate -> candidate.logicalPlace().getName())
-                            .toList();
-                    String warningKey = physicalPlaceId.get() + "|" + logicalPlaceNames;
-                    if (reportedAmbiguousZones.add(warningKey)) {
-                        log.warn("[EnvironmentDataService] Ambiguous logical zone for place '{}': {}",
-                                physicalPlaceId.get(), logicalPlaceNames);
-                    }
-                    return List.of();
-                }
-            }
+        Matcher matcher = PLACE_COLLECTION_ATTRIBUTE.matcher(reference);
+        if (!matcher.matches()) {
+            return Optional.empty();
         }
-
-        log.warn("[EnvironmentDataService] No logical zone found for place '{}'", physicalPlaceId.get());
-        return List.of();
+        String anchor = matcher.group(1);
+        Object value = "myPlace()".equalsIgnoreCase(anchor)
+                ? currentPosition : variables.apply(anchor);
+        if (!(value instanceof String placeReference) || placeReference.isBlank()) {
+            return Optional.empty();
+        }
+        return getPhysicalPlaceAttribute(placeReference, matcher.group(2))
+                .filter(String.class::isInstance)
+                .map(String.class::cast)
+                .flatMap(this::resolveLogicalPlaceId)
+                .map(this::physicalPlacesInLogicalPlace);
     }
 
-    private boolean isAdjacent(Edge edge, String placeId, List<String> zonePlaceIds) {
-        if (edge == null || edge.getSource() == null || edge.getTarget() == null) {
-            return false;
-        }
-        boolean sourceIsCurrent = placeId.equals(edge.getSource());
-        boolean targetIsCurrent = placeId.equals(edge.getTarget());
-        return (sourceIsCurrent && zonePlaceIds.contains(edge.getTarget()))
-                || (targetIsCurrent && zonePlaceIds.contains(edge.getSource()));
+    /**
+     * Returns the list of physical places that are in the logical place with the given id.
+     * @param logicalId the id of the logical place
+     * @return the list of physical places in the logical place, or an empty list if the logical place is invalid
+     */
+    private List<PhysicalPlace> physicalPlacesInLogicalPlace(String logicalId) {
+        return getPhysicalPlaces().stream()
+                .filter(place -> isPhysicalPlaceInLogicalPlace(place.getId(), logicalId))
+                .toList();
     }
 
     public List<View> getViews() {
@@ -355,11 +322,6 @@ public class EnvironmentDataService {
             return logicalPlaceOpt.get().getContains().contains(physicalPlaceOpt.get().getId());
         }
 
-        if (BREACHED_ARTWORKS_LOGICAL_PLACE.equalsIgnoreCase(logicalPlaceOpt.get().getName())
-                && !physicalPlaceOpt.get().getName().startsWith("A")) {
-            return false;
-        }
-
         List<Condition> conditions = logicalPlaceOpt.get().getConditions();
         if (conditions == null || conditions.isEmpty()) {
             return false;
@@ -390,10 +352,7 @@ public class EnvironmentDataService {
             return 0;
         }
 
-        String logicalPlaceId = logicalPlaceIdOpt.get();
-        return (int) getPhysicalPlaces().stream()
-                .filter(physicalPlace -> isPhysicalPlaceInLogicalPlace(physicalPlace.getId(), logicalPlaceId))
-                .count();
+        return physicalPlacesInLogicalPlace(logicalPlaceIdOpt.get()).size();
     }
 
     private boolean compareCondition(Object actualValue, String operator, Object expectedValue) {

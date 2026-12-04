@@ -5,6 +5,7 @@ export interface PendingAction {
     activityId?: string;
     type?: string;
     status?: string;
+    selectionOptions?: { value: string; label: string }[];
 }
 
 export interface Participant {

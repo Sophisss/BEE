@@ -284,7 +284,7 @@ public class EnvironmentController {
      * @return A ResponseEntity containing the list of pending actions or an error message if an error occurs.
      */
     @GetMapping("/participants/{id}/actions/pending")
-    public ResponseEntity<Response<List<Map<String, String>>>> getPendingParticipantActions(
+    public ResponseEntity<Response<List<Map<String, Object>>>> getPendingParticipantActions(
             @PathVariable String id) {
 
         try {
@@ -296,7 +296,7 @@ public class EnvironmentController {
 
             Participant participant = participantOpt.get();
 
-            List<Map<String, String>> confirmations = participantConfirmationService.pending(id);
+            List<Map<String, Object>> confirmations = participantConfirmationService.pending(id);
             // Confirmations do not require a physical position.
             if (participant.getPosition() == null || participant.getPosition().isBlank()) {
                 return ResponseEntity.ok(Response.ok(confirmations));
@@ -323,22 +323,25 @@ public class EnvironmentController {
                 }
             }
 
-            List<Map<String, String>> pendingActions = new ArrayList<>(confirmations);
+            List<Map<String, String>> ordinaryActions = new ArrayList<>();
             List<Map<String, String>> pendingMovements = new ArrayList<>();
 
             // Aggregate pending actions and movements for the participant and any resolved participants
             for (String targetIdCandidate : targetIds) {
-                addPendingActions(pendingActions,
+                addPendingActions(ordinaryActions,
                         environmentalTaskRegistry.getPendingActionsForParticipant(targetIdCandidate), "environmental");
-                addPendingActions(pendingActions,
+                addPendingActions(ordinaryActions,
                         environmentalTaskRegistry.getPendingTimerActionsForParticipant(targetIdCandidate), "timer");
-                addPendingActions(pendingActions,
+                addPendingActions(ordinaryActions,
                         bindingTaskRegistry.getPendingBindingsForParticipant(targetIdCandidate), "binding");
-                addPendingActions(pendingActions,
+                addPendingActions(ordinaryActions,
                         unbindingTaskRegistry.getPendingUnbindingsForParticipant(targetIdCandidate), "unbinding");
                 addPendingActions(pendingMovements,
                         movementTaskRegistry.getPendingMovementsForParticipant(targetIdCandidate), "movement");
             }
+
+            List<Map<String, Object>> pendingActions = new ArrayList<>(confirmations);
+            ordinaryActions.forEach(action -> pendingActions.add(new LinkedHashMap<>(action)));
 
             if (targetId == null && !pendingMovements.isEmpty()) {
                 targetId = pendingMovements.get(0).get("destination");
@@ -361,7 +364,7 @@ public class EnvironmentController {
             String dynamicDisplayName = realPlaceOpt.map(PhysicalPlace::getName).orElse(targetId);
 
 
-            List<Map<String, String>> finalPendingActions = new ArrayList<>(pendingActions);
+            List<Map<String, Object>> finalPendingActions = new ArrayList<>(pendingActions);
             if (!pendingMovements.isEmpty()) {
                 Map<String, String> updatedMovement = new HashMap<>(pendingMovements.get(0));
                 String messageText = "Move to " + dynamicDisplayName;
@@ -370,7 +373,7 @@ public class EnvironmentController {
                 updatedMovement.put("targetPlaceId", targetId);
                 updatedMovement.put("description", messageText);
                 updatedMovement.put("type", "movement");
-                finalPendingActions.add(updatedMovement);
+                finalPendingActions.add(new LinkedHashMap<>(updatedMovement));
             }
 
             return ResponseEntity.ok(Response.ok(finalPendingActions));
@@ -385,16 +388,20 @@ public class EnvironmentController {
 
     @PostMapping("/participants/{id}/actions/{taskId}/complete")
     public ResponseEntity<Response<String>> completeParticipantConfirmation(
-            @PathVariable String id, @PathVariable String taskId) {
+            @PathVariable String id, @PathVariable String taskId,
+            @RequestBody(required = false) Map<String, String> request) {
         try {
             if (participantDataService.getParticipant(id).isEmpty()) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Response.error("Participant not found: " + id));
             }
-            if (!participantConfirmationService.complete(id, taskId)) {
+            if (!participantConfirmationService.complete(id, taskId,
+                    request == null ? null : request.get("selectedValue"))) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(Response.error("Pending confirmation not found for participant"));
             }
             return ResponseEntity.ok(Response.ok("Confirmation completed"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Response.error(e.getMessage()));
         } catch (Exception e) {
             log.error("[Environment API] Failed to complete confirmation {} for participant {}", taskId, id, e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

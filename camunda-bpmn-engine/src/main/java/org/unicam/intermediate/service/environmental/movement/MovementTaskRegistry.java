@@ -25,7 +25,6 @@ import java.util.concurrent.ConcurrentHashMap;
 @Slf4j
 public class MovementTaskRegistry {
 
-    private static final String BREACHED_ARTWORKS_LOGICAL_PLACE = "Breached Artworks";
     private static final String BPMN_ERROR_CODE_VAR = "__spaceBpmnErrorCode";
     private static final String BPMN_ERROR_MESSAGE_VAR = "__spaceBpmnErrorMessage";
     private static final String FAILED_MOVEMENT_ERROR_CODE = "failedMovement";
@@ -75,7 +74,6 @@ public class MovementTaskRegistry {
     /**
      * Completes a movement immediately when a position is set through the
      * participant position API. The scheduled check remains as a fallback.
-     *
      * @param event The event containing the participant's position change information.
      */
     @EventListener
@@ -106,7 +104,6 @@ public class MovementTaskRegistry {
     /**
      * Updates the destination of an active movement task for a participant, if the destination has changed.
      * This is useful when the participant's ordered tour changes and the movement destination needs to be updated accordingly.
-     *
      * @param participantId The ID of the participant whose movement task destination needs to be updated.
      * @param destination   The new destination to set for the participant's movement task.
      */
@@ -339,7 +336,6 @@ public class MovementTaskRegistry {
 
     /**
      * Completes a movement task if the participant has reached the destination.
-     *
      * @param taskInfo The movement task information containing the participant ID and destination.
      */
     private void completeIfDestinationReached(MovementTaskInfo taskInfo) {
@@ -509,8 +505,6 @@ public class MovementTaskRegistry {
         }
 
         return environmentDataService.getPhysicalPlaces().stream()
-                .filter(physicalPlace -> !BREACHED_ARTWORKS_LOGICAL_PLACE.equalsIgnoreCase(logicalPlace.getName())
-                        || (physicalPlace.getName() != null && physicalPlace.getName().startsWith("A")))
                 .filter(physicalPlace -> matchesAllConditions(physicalPlace, conditions))
                 .toList();
     }
