@@ -127,7 +127,9 @@
       "attributes": {
         "placeType": "entrance",
         "tags": [],
-        "total_passages": 0
+        "total_passages": 0,
+        "room": "Room1",
+        "closure_requested": false
       }
     },
     {
@@ -318,7 +320,9 @@
       "attributes": {
         "placeType": "entrance",
         "tags": [],
-        "total_passages": 0
+        "total_passages": 0,
+        "room": "Room3",
+        "closure_requested": false
       }
     },
     {
@@ -345,7 +349,9 @@
       "attributes": {
         "placeType": "entrance",
         "tags": [],
-        "total_passages": 0
+        "total_passages": 0,
+        "room": "Room5",
+        "closure_requested": false
       }
     },
     {
@@ -413,7 +419,9 @@
       "attributes": {
         "placeType": "entrance",
         "tags": [],
-        "total_passages": 0
+        "total_passages": 0,
+        "room": "Room2",
+        "closure_requested": false
       }
     },
     {
@@ -932,7 +940,9 @@
       "attributes": {
         "placeType": "entrance",
         "tags": [],
-        "total_passages": 0
+        "total_passages": 0,
+        "room": "Room4",
+        "closure_requested": false
       }
     },
     {
@@ -1782,7 +1792,9 @@
       "attributes": {
         "placeType": "entrance",
         "tags": [],
-        "total_passages": 0
+        "total_passages": 0,
+        "room": "Room6",
+        "closure_requested": false
       }
     },
     {
@@ -2093,7 +2105,9 @@
       "attributes": {
         "placeType": "entrance",
         "tags": [],
-        "total_passages": 0
+        "total_passages": 0,
+        "room": "Room7",
+        "closure_requested": false
       }
     },
     {
@@ -2247,7 +2261,7 @@
         "alarm": "off",
         "tags": "Canvas paintings, Renaissance",
         "zone": "R5",
-        "typo": "Canvas paintingsCanvas paintings",
+        "typo": "Canvas paintings",
         "historical_period": "Renaissance",
         "importance": "4",
         "visit_time": "5",
@@ -2489,7 +2503,9 @@
       "attributes": {
         "placeType": "entrance",
         "tags": [],
-        "total_passages": 0
+        "total_passages": 0,
+        "room": "Room7",
+        "closure_requested": false
       }
     },
     {
@@ -2639,7 +2655,9 @@
       "attributes": {
         "placeType": "entrance",
         "tags": [],
-        "total_passages": 0
+        "total_passages": 0,
+        "room": "Room8",
+        "closure_requested": false
       }
     },
     {
@@ -2695,7 +2713,7 @@
         "security_status": "",
         "alarm": "off",
         "tags": "Goldsmithing and liturgical furnishings, Middle Ages",
-        "zone": "R7",
+        "zone": "R8",
         "typo": "Goldsmithing and liturgical furnishings",
         "historical_period": "Middle Ages",
         "importance": "3",
@@ -2988,8 +3006,8 @@
       ]
     },
     {
-      "id": "LogicalPlace_DirtyRooms",
-      "name": "Dirty Rooms",
+      "id": "LogicalPlace_ArtworksToClean",
+      "name": "Artworks to Clean",
       "conditions": [
         {
           "attribute": "cleaning_status",
